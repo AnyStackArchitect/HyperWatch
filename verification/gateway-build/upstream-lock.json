@@ -1,0 +1,25 @@
+{
+  "formatVersion": 1,
+  "ubuntuImage": "ubuntu@sha256:a2d43bffc46670d7108bb3c0468c67c5557c4c92e83e1e34cbff1322ad1b94dc",
+  "ubuntuManifestUrl": "https://registry-1.docker.io/v2/library/ubuntu/manifests/sha256:a2d43bffc46670d7108bb3c0468c67c5557c4c92e83e1e34cbff1322ad1b94dc",
+  "keys": [
+    {"name":"guacamole-KEYS","url":"https://downloads.apache.org/guacamole/KEYS","sha256":"825877bf7c8379d1f4e2366e0c12f0a19aa1f23039f2527c8561ec5cb06b997e"},
+    {"name":"tomcat-KEYS","url":"https://downloads.apache.org/tomcat/tomcat-9/KEYS","sha256":"d656b591ef74a8670a5a7bbd3f14cec7dd9f7646e15dba62a5d6cf05eb660928"},
+    {"name":"freerdp-release-KEYS.asc","url":"https://github.com/akallabeth.gpg","sha256":"24daad2ce6f89f13cf8439e618775deb62972cf9f85945f9a393acd28b62a9ad"},
+    {"name":"jackson-KEYS","url":"https://raw.githubusercontent.com/FasterXML/jackson/238a6a4fe78938ff11c2de3c0cf7d9a64fdb4365/KEYS","sha256":"7e7a8e5a5fcb75102e6712e17b7b98b61629205803a9d8b76e6fb16e566ebc52"},
+    {"name":"logback-KEY.gpg","url":"https://www.slf4j.org/public-keys/60200AC4AE761F1614D6C46766D68DAA073BE985.gpg","sha256":"ed8d2fb180cc93d0fd41e2d1e8b2c73b4a831d818bd9ebe27a3bfe5ffefa0eb4"}
+  ],
+  "artifacts": [
+    {"name":"guacamole-server-1.6.0.tar.gz","version":"1.6.0","url":"https://downloads.apache.org/guacamole/1.6.0/source/guacamole-server-1.6.0.tar.gz","sha256":"8bc45675da96d7b6f39728160181e3d4ff3c08f460f6d26de5805b642bf13f2b","signer":"F467E54ACC52F1D2778826865B2977AEE5E4518F"},
+    {"name":"guacamole-1.6.0.war","version":"1.6.0","url":"https://downloads.apache.org/guacamole/1.6.0/binary/guacamole-1.6.0.war","sha256":"b41ceb1e2df010b54db563e0b00edb8d5fe9f073c6168462e4c978df0fc6e716","signer":"F467E54ACC52F1D2778826865B2977AEE5E4518F"},
+    {"name":"guacamole-auth-json-1.6.0.tar.gz","version":"1.6.0","url":"https://downloads.apache.org/guacamole/1.6.0/binary/guacamole-auth-json-1.6.0.tar.gz","sha256":"49db365e0d715970d78563fada65f43c76f908eed0d26725d4b98b05b3dfb0e9","signer":"F467E54ACC52F1D2778826865B2977AEE5E4518F"},
+    {"name":"apache-tomcat-9.0.125.tar.gz","version":"9.0.125","url":"https://downloads.apache.org/tomcat/tomcat-9/v9.0.125/bin/apache-tomcat-9.0.125.tar.gz","sha256":"cdde875a3114caf1138dd24c83cc97e7c4a45d23e6954d71b538fb4607f211e0","signer":"48F8E69F6390C9F25CFEDCD268248959359E722B"},
+    {"name":"freerdp-3.35.1.tar.gz","version":"3.35.1","url":"https://pub.freerdp.com/releases/freerdp-3.35.1.tar.gz","sha256":"c9d237918f6ddb0823710ecb9e1e4ff3a4ccf6d0125a444dbf4dac7f0f20fbdb","signer":"7703B333420E0AEF995EB4B3A49454A3FC909FD5"},
+    {"name":"jackson-annotations-2.22.jar","version":"2.22","url":"https://repo1.maven.org/maven2/com/fasterxml/jackson/core/jackson-annotations/2.22/jackson-annotations-2.22.jar","sha256":"21ddb598807d3a51a876704eb979d9296e1c6a6f47ab1826ff88c6d6a127a2d0","signer":"28118C070CB22A0175A2E8D43D12CA2AC19F3181"},
+    {"name":"jackson-core-2.22.3.jar","version":"2.22.3","url":"https://repo1.maven.org/maven2/com/fasterxml/jackson/core/jackson-core/2.22.3/jackson-core-2.22.3.jar","sha256":"8a501126a385b25841915d839508f8a66e2a0dbc8a6709d055ef3b3e852b094c","signer":"28118C070CB22A0175A2E8D43D12CA2AC19F3181"},
+    {"name":"jackson-databind-2.22.3.jar","version":"2.22.3","url":"https://repo1.maven.org/maven2/com/fasterxml/jackson/core/jackson-databind/2.22.3/jackson-databind-2.22.3.jar","sha256":"556db5439e206114346043f68d200497dc96a0bca62a360a81784092ebd0e0a9","signer":"28118C070CB22A0175A2E8D43D12CA2AC19F3181"},
+    {"name":"jackson-module-jaxb-annotations-2.22.3.jar","version":"2.22.3","url":"https://repo1.maven.org/maven2/com/fasterxml/jackson/module/jackson-module-jaxb-annotations/2.22.3/jackson-module-jaxb-annotations-2.22.3.jar","sha256":"cdf7277e57e6aeb8414acdc1ca2b5de61e158db9c96d2a55f6f02285b87dda85","signer":"28118C070CB22A0175A2E8D43D12CA2AC19F3181"},
+    {"name":"logback-classic-1.3.16.jar","version":"1.3.16","url":"https://repo1.maven.org/maven2/ch/qos/logback/logback-classic/1.3.16/logback-classic-1.3.16.jar","sha256":"3f63cbc593b91670f75890ab256aa47c123a9b125185939a272c720ca1417c2c","signer":"60200AC4AE761F1614D6C46766D68DAA073BE985"},
+    {"name":"logback-core-1.3.16.jar","version":"1.3.16","url":"https://repo1.maven.org/maven2/ch/qos/logback/logback-core/1.3.16/logback-core-1.3.16.jar","sha256":"f153c7d582ad19219c906dd728df335232790663f5b3d2db187ac83d9e5a3b8b","signer":"60200AC4AE761F1614D6C46766D68DAA073BE985"}
+  ]
+}

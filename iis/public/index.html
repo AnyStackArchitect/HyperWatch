@@ -1,0 +1,28 @@
+<!doctype html>
+<!-- Copyright (c) 2026 Eric Black
+     SPDX-License-Identifier: AGPL-3.0-only -->
+
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f4f6f8">
+  <meta name="description" content="HyperWatch Windows sign in.">
+  <title>Sign in | HyperWatch</title>
+  <script src="/assets/appearance.js"></script>
+  <link rel="icon" type="image/svg+xml" href="/assets/hyperwatch-mark.svg">
+  <link rel="stylesheet" href="/signin.css">
+  <script src="/signin.js" defer></script>
+</head>
+<body>
+  <main class="auth-shell">
+    <section class="auth-card" aria-labelledby="sign-in-title">
+      <img class="auth-lockup" src="/assets/hyperwatch-lockup.svg" alt="HyperWatch">
+      <h1 id="sign-in-title">Sign in</h1>
+      <p class="auth-copy">Use your Windows account to continue.</p>
+      <a id="sign-in-link" class="primary-action" href="/app/"><svg class="sign-in-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 5h5v14h-5"/><path d="M10 8l4 4-4 4"/><path d="M14 12H4"/></svg><span>Sign in</span></a>
+      <p class="auth-footer">Access is restricted to authorized users.</p>
+    </section>
+  </main>
+</body>
+</html>

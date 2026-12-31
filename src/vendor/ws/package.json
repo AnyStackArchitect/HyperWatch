@@ -1,0 +1,12 @@
+{
+  "name": "ws",
+  "version": "8.23.4",
+  "private": true,
+  "type": "commonjs",
+  "main": "index.js",
+  "license": "MIT",
+  "description": "HyperWatch package-owned ws framing; optional native addon loaders removed",
+  "engines": {
+    "node": ">=22.23.5 <23 || >=24.24.0 <25"
+  }
+}

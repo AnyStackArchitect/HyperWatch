@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Eric Black
+     SPDX-License-Identifier: AGPL-3.0-only -->
+
+<configuration>
+  <!--
+    Example only. Copy into the IIS site that publishes HyperWatch and replace the
+    proxy-secret placeholder with the same random value used by HYPERWATCH_PROXY_SECRET.
+    The bridge retains that value as an HMAC signing key and forwards only a
+    short-lived, single-use assertion; the key itself never enters proxy traffic.
+    Compile iis\HyperWatch.WindowsAuthBridge.cs into the site bin directory first,
+    for example with scripts\Install-HyperWatchIisAuthBridge.ps1.
+
+    ARR proxying is enabled at the IIS server level. The Node listener remains
+    127.0.0.1:8787. The public IIS binding must use HTTPS. Configure SSL and
+    Windows Authentication at the IIS site/server level; those sections may be
+    locked in application web.config on a default Windows Server installation.
+  -->
+  <appSettings>
+    <add key="HyperWatchProxySecret" value="REPLACE_WITH_THE_HYPERWATCH_PROXY_SECRET" />
+    <add key="HyperWatchAdminGroupSid" value="REPLACE_WITH_HYPERWATCH_ADMIN_GROUP_SID" />
+    <add key="HyperWatchOperatorGroupSid" value="REPLACE_WITH_HYPERWATCH_OPERATOR_GROUP_SID" />
+    <add key="HyperWatchReaderGroupSid" value="REPLACE_WITH_HYPERWATCH_READER_GROUP_SID" />
+  </appSettings>
+
+  <system.web>
+    <compilation debug="false" targetFramework="4.8" />
+    <httpRuntime targetFramework="4.8" />
+  </system.web>
+
+  <system.webServer>
+    <httpProtocol>
+      <customHeaders>
+        <remove name="Strict-Transport-Security" />
+        <add name="Strict-Transport-Security" value="max-age=31536000; includeSubDomains" />
+      </customHeaders>
+    </httpProtocol>
+    <modules runAllManagedModulesForAllRequests="true">
+      <add name="HyperWatchWindowsAuthBridge"
+           type="HyperWatch.Iis.WindowsAuthBridgeModule, HyperWatch.WindowsAuthBridge" />
+    </modules>
+
+    <rewrite>
+      <rules>
+        <rule name="HyperWatch reverse proxy" stopProcessing="true">
+          <match url="(.*)" />
+          <!--
+            Clear untrusted client-supplied identity/trust headers at BeginRequest
+            and mark every proxied request. The HyperWatchWindowsAuthBridge module
+            repopulates the identity and signed-assertion values only after IIS
+            Windows Authentication succeeds.
+          -->
+          <serverVariables>
+            <set name="HTTP_X_HYPERWATCH_USER" value="" />
+            <set name="HTTP_X_HYPERWATCH_USER_SID" value="" />
+            <set name="HTTP_X_HYPERWATCH_ROLE" value="" />
+            <set name="HTTP_X_HYPERWATCH_PROXY_SECRET" value="" />
+            <set name="HTTP_X_HYPERWATCH_PROXY_REQUEST" value="1" />
+          </serverVariables>
+          <action type="Rewrite" url="http://127.0.0.1:8787/{R:1}" appendQueryString="true" />
+        </rule>
+      </rules>
+    </rewrite>
+  </system.webServer>
+</configuration>

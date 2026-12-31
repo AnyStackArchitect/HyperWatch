@@ -1,0 +1,602 @@
+--- a/src/guacd/daemon.c
++++ b/src/guacd/daemon.c
+@@ -20,0 +21,3 @@
++#ifndef ENABLE_SSL
++#error HyperWatch private guacd requires OpenSSL and authenticated TLS
++#endif
+@@ -50,0 +54,4 @@
++#include <stdint.h>
++#include <sys/xattr.h>
++#include <openssl/pem.h>
++#include "guacamole/socket-ssl.h"
+@@ -291,0 +299,131 @@
++}
++
++/* HyperWatch private bundle: mandatory exact peer identity; no plaintext mode.
++ * The expected public certificate intentionally remains process-owned for all
++ * detached SSL objects. It is not freed while any worker can reference it. */
++static int hw_tls_no_acl(int fd) {
++    errno=0;
++    if(fgetxattr(fd,"system.posix_acl_access",NULL,0)>=0 || errno!=ENODATA)return 0;
++    errno=0;
++    return fgetxattr(fd,"system.posix_acl_default",NULL,0)<0 && errno==ENODATA;
++}
++static int hw_tls_same_stat(const struct stat* a,const struct stat* b) {
++    return a->st_dev==b->st_dev && a->st_ino==b->st_ino && a->st_size==b->st_size
++        && a->st_mode==b->st_mode && a->st_uid==b->st_uid && a->st_gid==b->st_gid
++        && a->st_nlink==b->st_nlink
++        && a->st_mtim.tv_sec==b->st_mtim.tv_sec && a->st_mtim.tv_nsec==b->st_mtim.tv_nsec
++        && a->st_ctim.tv_sec==b->st_ctim.tv_sec && a->st_ctim.tv_nsec==b->st_ctim.tv_nsec;
++}
++static void hw_tls_close(int fd) {if(fd>=0 && close(fd)!=0)abort();}
++static int hw_tls_directory(int fd,struct stat* facts) {
++    return fd>=0 && fstat(fd,facts)==0 && S_ISDIR(facts->st_mode)
++        && facts->st_uid==0 && !(facts->st_mode&0022) && hw_tls_no_acl(fd);
++}
++static unsigned char* hw_tls_read(const char* path, int* length) {
++    static const char prefix[]="/etc/hyperwatch-gateway/tls/";
++    static const char* parts[]={"etc","hyperwatch-gateway","tls"};
++    int parents[4]={-1,-1,-1,-1},fd=-1;
++    struct stat parent_facts[4],before,after;
++    unsigned char* bytes=NULL;
++    if(strncmp(path,prefix,sizeof(prefix)-1)!=0)return NULL;
++    const char* leaf=path+sizeof(prefix)-1;
++    if(strcmp(leaf,"guacd-server.key") && strcmp(leaf,"guacd-server.der") && strcmp(leaf,"guacd-client.der"))return NULL;
++    parents[0]=open("/",O_RDONLY|O_DIRECTORY|O_CLOEXEC|O_NOFOLLOW);
++    if(!hw_tls_directory(parents[0],&parent_facts[0]))goto reject;
++    for(int i=1;i<4;i++) {
++        parents[i]=openat(parents[i-1],parts[i-1],O_RDONLY|O_DIRECTORY|O_CLOEXEC|O_NOFOLLOW);
++        if(!hw_tls_directory(parents[i],&parent_facts[i]))goto reject;
++    }
++    if(parent_facts[3].st_gid!=10001 || (parent_facts[3].st_mode&07777)!=0750)goto reject;
++    fd=openat(parents[3],leaf,O_RDONLY|O_CLOEXEC|O_NOFOLLOW|O_NONBLOCK);
++    if(fd<0)goto reject;
++    if(fstat(fd,&before)!=0 || !S_ISREG(before.st_mode) || before.st_uid!=0
++            || before.st_gid!=10001 || (before.st_mode&07777)!=0640
++            || before.st_nlink!=1 || before.st_size<1 || before.st_size>16384)
++        goto reject;
++    if(!hw_tls_no_acl(fd))goto reject;
++    bytes=OPENSSL_malloc((size_t)before.st_size);
++    if(bytes==NULL)goto reject;
++    size_t total=0;
++    while(total<(size_t)before.st_size) {
++        ssize_t part=read(fd,bytes+total,(size_t)before.st_size-total);
++        if(part<0 && errno==EINTR)continue;
++        if(part<=0)goto reject;
++        total+=(size_t)part;
++    }
++    unsigned char extra;
++    if(read(fd,&extra,1)!=0 || fstat(fd,&after)!=0 || !hw_tls_same_stat(&before,&after) || !hw_tls_no_acl(fd))
++        goto reject;
++    for(int i=0;i<4;i++) {
++        int fresh=i==0?open("/",O_RDONLY|O_DIRECTORY|O_CLOEXEC|O_NOFOLLOW)
++            :openat(parents[i-1],parts[i-1],O_RDONLY|O_DIRECTORY|O_CLOEXEC|O_NOFOLLOW);
++        struct stat actual,held;
++        int same=hw_tls_directory(fresh,&actual) && hw_tls_directory(parents[i],&held)
++            && hw_tls_same_stat(&parent_facts[i],&actual) && hw_tls_same_stat(&parent_facts[i],&held);
++        hw_tls_close(fresh);if(!same)goto reject;
++    }
++    int fresh=openat(parents[3],leaf,O_RDONLY|O_CLOEXEC|O_NOFOLLOW|O_NONBLOCK);
++    int same=fresh>=0 && fstat(fresh,&after)==0 && hw_tls_same_stat(&before,&after) && hw_tls_no_acl(fresh);
++    hw_tls_close(fresh);if(!same)goto reject;
++    hw_tls_close(fd);fd=-1;
++    for(int i=3;i>=0;i--){hw_tls_close(parents[i]);parents[i]=-1;}
++    *length=(int)total;return bytes;
++reject:
++    hw_tls_close(fd);
++    for(int i=3;i>=0;i--)hw_tls_close(parents[i]);
++    if(bytes!=NULL)OPENSSL_clear_free(bytes,(size_t)before.st_size);
++    return NULL;
++}
++static X509* hw_tls_certificate(const char* path) {
++    int length=0;unsigned char* bytes=hw_tls_read(path,&length);if(bytes==NULL)return NULL;
++    const unsigned char* cursor=bytes;
++    X509* value=d2i_X509(NULL,&cursor,length);
++    if(value!=NULL && (cursor!=bytes+length || X509_cmp_current_time(X509_get0_notBefore(value))>=0
++            || X509_cmp_current_time(X509_get0_notAfter(value))<=0)) {X509_free(value);value=NULL;}
++    OPENSSL_clear_free(bytes,(size_t)length);return value;
++}
++static int hw_tls_leaf_equal(X509* left,X509* right) {
++    unsigned char a[EVP_MAX_MD_SIZE],b[EVP_MAX_MD_SIZE];unsigned int na=0,nb=0;
++    return left!=NULL && right!=NULL && X509_digest(left,EVP_sha256(),a,&na)==1
++        && X509_digest(right,EVP_sha256(),b,&nb)==1 && na==32 && nb==32 && CRYPTO_memcmp(a,b,32)==0;
++}
++static int hw_tls_verify(int preverified,X509_STORE_CTX* store) {
++    return preverified==1 && X509_STORE_CTX_get_error_depth(store)==0
++        && hw_tls_leaf_equal(X509_STORE_CTX_get_current_cert(store),guacd_hw_client_certificate);
++}
++static SSL_CTX* hw_tls_context(guacd_config* config) {
++    SSL_CTX* context=NULL;EVP_PKEY* key=NULL;X509* server=NULL;BIO* source=NULL;
++    unsigned char* private_bytes=NULL;int private_length=0;
++    if(config->key_file==NULL || config->cert_file==NULL
++            || strcmp(config->key_file,"/etc/hyperwatch-gateway/tls/guacd-server.key")!=0
++            || strcmp(config->cert_file,"/etc/hyperwatch-gateway/tls/guacd-server.der")!=0)
++        goto reject;
++    server=hw_tls_certificate(config->cert_file);
++    guacd_hw_client_certificate=hw_tls_certificate("/etc/hyperwatch-gateway/tls/guacd-client.der");
++    if(server==NULL || guacd_hw_client_certificate==NULL)goto reject;
++    private_bytes=hw_tls_read(config->key_file,&private_length);if(private_bytes==NULL)goto reject;
++    source=BIO_new_mem_buf(private_bytes,private_length);if(source==NULL)goto reject;
++    /* DER private key only, no password/prompt/alternate filename callback. */
++    key=d2i_PrivateKey_bio(source,NULL);
++    if(key==NULL || BIO_ctrl_pending(source)!=0)goto reject;
++    context=SSL_CTX_new(TLS_server_method());
++    if(context==NULL || SSL_CTX_use_certificate(context,server)!=1
++            || SSL_CTX_use_PrivateKey(context,key)!=1 || SSL_CTX_check_private_key(context)!=1
++            || SSL_CTX_set_min_proto_version(context,TLS1_2_VERSION)!=1
++            || SSL_CTX_set_num_tickets(context,0)!=1 || SSL_CTX_set_max_early_data(context,0)!=1
++            || X509_STORE_add_cert(SSL_CTX_get_cert_store(context),guacd_hw_client_certificate)!=1)
++        goto reject;
++    SSL_CTX_set_verify(context,SSL_VERIFY_PEER|SSL_VERIFY_FAIL_IF_NO_PEER_CERT,hw_tls_verify);
++    SSL_CTX_set_verify_depth(context,0);
++    SSL_CTX_set_session_cache_mode(context,SSL_SESS_CACHE_OFF);
++    SSL_CTX_set_options(context,SSL_OP_NO_TICKET|SSL_OP_NO_RENEGOTIATION);
++    SSL_CTX_set_post_handshake_auth(context,0);
++    SSL_CTX_set_max_cert_list(context,16384);
++    BIO_free(source);EVP_PKEY_free(key);X509_free(server);
++    OPENSSL_clear_free(private_bytes,(size_t)private_length);
++    return context;
++reject:
++    BIO_free(source);EVP_PKEY_free(key);X509_free(server);
++    if(private_bytes!=NULL)OPENSSL_clear_free(private_bytes,(size_t)private_length);
++    SSL_CTX_free(context);
++    return NULL;
+@@ -417,47 +555,6 @@
+-#ifdef ENABLE_SSL
+-    /* Init SSL if enabled */
+-    if (config->key_file != NULL || config->cert_file != NULL) {
+-
+-        guacd_log(GUAC_LOG_INFO, "Communication will require SSL/TLS.");
+-
+-#ifdef OPENSSL_REQUIRES_THREADING_CALLBACKS
+-        /* Init threadsafety in OpenSSL */
+-        guacd_openssl_init_locks(CRYPTO_num_locks());
+-        CRYPTO_set_id_callback(guacd_openssl_id_callback);
+-        CRYPTO_set_locking_callback(guacd_openssl_locking_callback);
+-#endif
+-
+-#if OPENSSL_VERSION_NUMBER < 0x10100000L
+-        /* Init OpenSSL for OpenSSL Versions < 1.1.0 */
+-        SSL_library_init();
+-        SSL_load_error_strings();
+-        ssl_context = SSL_CTX_new(SSLv23_server_method());
+-#else
+-        /* Set up OpenSSL for OpenSSL Versions >= 1.1.0 */
+-        ssl_context = SSL_CTX_new(TLS_server_method());
+-#endif
+-
+-        /* Load key */
+-        if (config->key_file != NULL) {
+-            guacd_log(GUAC_LOG_INFO, "Using PEM keyfile %s", config->key_file);
+-            if (!SSL_CTX_use_PrivateKey_file(ssl_context, config->key_file, SSL_FILETYPE_PEM)) {
+-                guacd_log(GUAC_LOG_ERROR, "Unable to load keyfile.");
+-                exit(EXIT_FAILURE);
+-            }
+-        }
+-        else
+-            guacd_log(GUAC_LOG_WARNING, "No PEM keyfile given - SSL/TLS may not work.");
+-
+-        /* Load cert file if specified */
+-        if (config->cert_file != NULL) {
+-            guacd_log(GUAC_LOG_INFO, "Using certificate file %s", config->cert_file);
+-            if (!SSL_CTX_use_certificate_chain_file(ssl_context, config->cert_file)) {
+-                guacd_log(GUAC_LOG_ERROR, "Unable to load certificate.");
+-                exit(EXIT_FAILURE);
+-            }
+-        }
+-        else
+-            guacd_log(GUAC_LOG_WARNING, "No certificate file given - SSL/TLS may not work.");
+-
+-    }
+-#endif
++    /* Private bundle: missing TLS/config/peer material is terminal before listen. */
++    ssl_context=hw_tls_context(config);
++    if(ssl_context==NULL) {
++        guacd_log(GUAC_LOG_ERROR,"HyperWatch authenticated TLS configuration rejected");
++        close(socket_fd);exit(EXIT_FAILURE);
++    }
+@@ -522,0 +620,3 @@
++    if(!guacd_hw_tls_registry(socket_fd)) {
++        guacd_log(GUAC_LOG_ERROR,"HyperWatch socket registry unavailable");exit(EXIT_FAILURE);
++    }
+@@ -530,2 +630,3 @@
+-        connected_socket_fd = accept(socket_fd,
+-                (struct sockaddr*) &client_addr, &client_addr_len);
++        int64_t accepted_ms=0;uint64_t socket_ticket=0;
++        connected_socket_fd=guacd_hw_tls_accept(socket_fd,
++                (struct sockaddr*)&client_addr,&client_addr_len,&accepted_ms,&socket_ticket);
+@@ -536,2 +637,3 @@
+-            else
+-                guacd_log(GUAC_LOG_ERROR, "Could not accept client connection: %s", strerror(errno));
++            else if(errno!=EAGAIN) {
++                guacd_log(GUAC_LOG_ERROR,"HyperWatch socket custody rejected");exit(EXIT_FAILURE);
++            }
+@@ -551 +653 @@
+-            continue;
++            guacd_hw_tls_close(connected_socket_fd,socket_ticket);continue;
+@@ -555,0 +658 @@
++        params->accepted_ms=accepted_ms;params->last_clock=accepted_ms;params->socket_ticket=socket_ticket;
+@@ -562,2 +665,11 @@
+-        pthread_create(&child_thread, NULL, guacd_connection_thread, params);
+-        pthread_detach(child_thread);
++        pthread_attr_t detached;
++        if(pthread_attr_init(&detached)!=0) {
++            guacd_hw_tls_close(connected_socket_fd,socket_ticket);guac_mem_free(params);continue;
++        }
++        int configured=pthread_attr_setdetachstate(&detached,PTHREAD_CREATE_DETACHED);
++        int spawned=configured==0?pthread_create(&child_thread,&detached,guacd_connection_thread,params):configured;
++        int destroyed=pthread_attr_destroy(&detached);
++        if(spawned!=0) {
++            guacd_hw_tls_close(connected_socket_fd,socket_ticket);guac_mem_free(params);
++        }
++        if(destroyed!=0)abort();
+@@ -587,5 +699,2 @@
+-    /* Close socket */
+-    if (close(socket_fd) < 0) {
+-        guacd_log(GUAC_LOG_ERROR, "Could not close socket: %s", strerror(errno));
+-        return 3;
+-    }
++    /* Exact listener custody is released under the fork registry gate. */
++    guacd_hw_tls_close_listener(socket_fd);
+--- a/src/guacd/connection.c
++++ b/src/guacd/connection.c
+@@ -19,0 +20,3 @@
++#ifndef _GNU_SOURCE
++#define _GNU_SOURCE 1
++#endif
+@@ -20,0 +24,3 @@
++#ifndef ENABLE_SSL
++#error HyperWatch private guacd requires OpenSSL and authenticated TLS
++#endif
+@@ -47,0 +54,99 @@
++#include <pthread.h>
++#include <unistd.h>
++#include <fcntl.h>
++#include <poll.h>
++#include "guacamole/hyperwatch-tls-deadline.h"
++/* HyperWatch exact socket custody across the existing fork-only RDP path.
++ * Only this registry's accepted TCP sockets/listener are closed in a child.
++ * Dedicated proc IPC, syslog and standard fds are intentionally untouched. */
++typedef struct hw_tls_row {int fd,pending;uint64_t ticket;int64_t accepted;} hw_tls_row;
++static pthread_mutex_t hw_tls_gate=PTHREAD_MUTEX_INITIALIZER;
++static hw_tls_row hw_tls_rows[256];
++static pid_t hw_tls_owner;
++static int hw_tls_child,hw_tls_listener=-1,hw_tls_pending;
++static uint64_t hw_tls_serial;
++X509* guacd_hw_client_certificate=NULL;
++static int hw_tls_is_owner(void) {return !hw_tls_child && hw_tls_owner!=0 && getpid()==hw_tls_owner;}
++static void hw_tls_lock(void) {if(!hw_tls_is_owner() || pthread_mutex_lock(&hw_tls_gate)!=0)abort();}
++static void hw_tls_unlock(void) {if(pthread_mutex_unlock(&hw_tls_gate)!=0)abort();}
++static void hw_tls_fork_prepare(void) {if(hw_tls_is_owner())hw_tls_lock();}
++static void hw_tls_fork_parent(void) {if(hw_tls_is_owner())hw_tls_unlock();}
++static void hw_tls_fork_child(void) {
++    if(hw_tls_child)return;
++    /* POSIX: close and scalar assignments only. Never touch the inherited
++     * process-private held mutex; all later child callbacks skip it. */
++    hw_tls_child=1;
++    for(int i=0;i<256;i++) {
++        if(hw_tls_rows[i].fd>=0 && close(hw_tls_rows[i].fd)!=0)_exit(126);
++        hw_tls_rows[i].fd=-1;hw_tls_rows[i].pending=0;hw_tls_rows[i].ticket=0;
++    }
++    if(hw_tls_listener>=0 && close(hw_tls_listener)!=0)_exit(126);
++    hw_tls_listener=-1;hw_tls_pending=0;
++}
++int guacd_hw_tls_registry(int listener) {
++    if(hw_tls_owner!=0 || listener<0)return 0;
++    for(int i=0;i<256;i++)hw_tls_rows[i].fd=-1;
++    int flags=fcntl(listener,F_GETFL,0);
++    if(flags<0 || fcntl(listener,F_SETFL,flags|O_NONBLOCK)<0)return 0;
++    hw_tls_listener=listener;hw_tls_owner=getpid();
++    /* Called after daemonization and before the first accepted socket. */
++    return pthread_atfork(hw_tls_fork_prepare,hw_tls_fork_parent,hw_tls_fork_child)==0;
++}
++static int hw_tls_find(int fd,uint64_t ticket) {
++    for(int i=0;i<256;i++)if(hw_tls_rows[i].fd==fd && hw_tls_rows[i].ticket==ticket)return i;
++    return -1;
++}
++int guacd_hw_tls_accept(int listener,struct sockaddr* address,socklen_t* length,
++        int64_t* accepted,uint64_t* ticket) {
++    if(!hw_tls_is_owner() || listener!=hw_tls_listener){errno=EINVAL;return -1;}
++    struct pollfd ready={listener,POLLIN,0};
++    int waiting=poll(&ready,1,1000);
++    if(waiting<=0){if(waiting==0)errno=EAGAIN;return -1;}
++    if(!(ready.revents&POLLIN) || (ready.revents&(POLLERR|POLLHUP|POLLNVAL))){errno=EIO;return -1;}
++    hw_tls_lock();
++    /* Listener is nonblocking; fork cannot copy an unregistered accepted fd. */
++    int fd=accept4(listener,address,length,SOCK_CLOEXEC);
++    int saved=errno;
++    int64_t now=fd<0?-1:guac_tls_monotonic_millis();
++    if(fd>=0) {
++        int slot=-1;for(int i=0;i<256;i++)if(hw_tls_rows[i].fd<0){slot=i;break;}
++        if(slot<0 || hw_tls_pending>=8 || hw_tls_serial==UINT64_MAX || hw_tls_remaining(now,now)<1) {
++            if(close(fd)!=0) {
++                abort();
++            }
++            fd=-1;saved=EAGAIN;
++        }
++        else {
++            hw_tls_row* row=&hw_tls_rows[slot];row->fd=fd;row->pending=1;
++            row->ticket=++hw_tls_serial;row->accepted=now;hw_tls_pending++;
++            *accepted=now;*ticket=row->ticket;
++        }
++    }
++    hw_tls_unlock();errno=saved;return fd;
++}
++int guacd_hw_tls_authenticated(int fd,uint64_t ticket,int64_t accepted,int64_t* observed) {
++    if(!hw_tls_is_owner())return 0;
++    hw_tls_lock();int slot=hw_tls_find(fd,ticket);
++    int valid=slot>=0 && hw_tls_rows[slot].pending && hw_tls_rows[slot].accepted==accepted
++        && hw_tls_observe(accepted,guac_tls_monotonic_millis(),observed)>0;
++    if(valid){hw_tls_rows[slot].pending=0;if(hw_tls_pending<1)abort();hw_tls_pending--;}
++    hw_tls_unlock();return valid;
++}
++void guacd_hw_tls_close(int fd,uint64_t ticket) {
++    /* An inherited object cannot close a numeric fd reused by the child. */
++    if(!hw_tls_is_owner())return;
++    hw_tls_lock();int slot=hw_tls_find(fd,ticket);if(slot<0)abort();
++    if(hw_tls_rows[slot].pending){if(hw_tls_pending<1)abort();hw_tls_pending--;}
++    /* No SSL_shutdown, peer IO or allocation. Forked copies were closed by
++     * the exact registry hook before any child protocol/plugin operation. */
++    if(close(fd)!=0) {
++        abort();
++    }
++    hw_tls_rows[slot].fd=-1;hw_tls_rows[slot].ticket=0;hw_tls_rows[slot].pending=0;
++    hw_tls_unlock();
++}
++void guacd_hw_tls_close_listener(int fd) {
++    if(!hw_tls_is_owner())return;
++    hw_tls_lock();if(fd!=hw_tls_listener || close(fd)!=0)abort();hw_tls_listener=-1;hw_tls_unlock();
++}
++
+@@ -115,2 +220,4 @@
+-        if (__write_all(params->fd, buffer, length) < 0)
+-            break;
++        if (__write_all(params->fd, buffer, length) < 0) {
++            guac_parser_free(params->parser);
++            goto hw_tls_input_ended;
++        }
+@@ -126,0 +234,6 @@
++
++hw_tls_input_ended:
++    /* HyperWatch: propagate TLS EOF/error through the exact retained IPC fd.
++     * The companion thread closes it only after joining this writer. Never
++     * close/reopen a descriptor or perform TLS shutdown from this thread. */
++    if(shutdown(params->fd,SHUT_WR)!=0 && errno!=ENOTCONN)abort();
+@@ -373,23 +486,10 @@
+-    guac_socket* socket;
+-
+-#ifdef ENABLE_SSL
+-
+-    SSL_CTX* ssl_context = params->ssl_context;
+-
+-    /* If SSL chosen, use it */
+-    if (ssl_context != NULL) {
+-        socket = guac_socket_open_secure(ssl_context, connected_socket_fd);
+-        if (socket == NULL) {
+-            guacd_log_guac_error(GUAC_LOG_ERROR, "Unable to set up SSL/TLS");
+-            close(connected_socket_fd);
+-            guac_mem_free(params);
+-            return NULL;
+-        }
+-    }
+-    else
+-        socket = guac_socket_open(connected_socket_fd);
+-
+-#else
+-    /* Open guac_socket */
+-    socket = guac_socket_open(connected_socket_fd);
+-#endif
++    guac_socket* socket=guac_socket_open_secure_deadline(params->ssl_context,
++            connected_socket_fd,params->accepted_ms,guacd_hw_client_certificate,
++            params->socket_ticket,guacd_hw_tls_close,&params->last_clock);
++    if(socket==NULL) {
++        guacd_hw_tls_close(connected_socket_fd,params->socket_ticket);guac_mem_free(params);return NULL;
++    }
++    if(!guacd_hw_tls_authenticated(connected_socket_fd,params->socket_ticket,params->accepted_ms,&params->last_clock)
++            || hw_tls_observe(params->accepted_ms,guac_tls_monotonic_millis(),&params->last_clock)<1) {
++        guac_socket_discard_secure_deadline(socket);guac_mem_free(params);return NULL;
++    }
+--- a/src/guacd/connection.h
++++ b/src/guacd/connection.h
+@@ -25,0 +26,2 @@
++#include <stdint.h>
++#include <sys/socket.h>
+@@ -52,0 +55,2 @@
++    int64_t accepted_ms,last_clock;
++    uint64_t socket_ticket;
+@@ -75,0 +80,9 @@
++int guacd_hw_tls_registry(int listener);
++int guacd_hw_tls_accept(int listener,struct sockaddr* address,socklen_t* length,
++        int64_t* accepted,uint64_t* ticket);
++int guacd_hw_tls_authenticated(int fd,uint64_t ticket,int64_t accepted,int64_t* observed);
++void guacd_hw_tls_close(int fd,uint64_t ticket);
++void guacd_hw_tls_close_listener(int fd);
++#ifdef ENABLE_SSL
++extern X509* guacd_hw_client_certificate;
++#endif
+--- a/src/libguac/socket-ssl.c
++++ b/src/libguac/socket-ssl.c
+@@ -31,0 +32,10 @@
++#include <openssl/err.h>
++#include <stdint.h>
++#include <limits.h>
++#include <time.h>
++#include <poll.h>
++#include <fcntl.h>
++#include <errno.h>
++#include <unistd.h>
++#include <sys/types.h>
++#include "guacamole/hyperwatch-tls-deadline.h"
+@@ -185,0 +196,138 @@
++
++/* HyperWatch addition: exact authenticated peer under the original accept
++ * window. The caller owns fd on every failure; ownership transfers only on
++ * success. Existing libguac API/ABI remains available, but private guacd calls
++ * only this entry and cannot select a plaintext fallback. */
++int64_t guac_tls_monotonic_millis(void) {
++    struct timespec value;
++    if (clock_gettime(CLOCK_MONOTONIC, &value) != 0 || value.tv_sec < 0
++            || value.tv_sec > (INT64_MAX - 999) / 1000
++            || value.tv_nsec < 0 || value.tv_nsec >= 1000000000)
++        return -1;
++    return (int64_t)value.tv_sec * 1000 + value.tv_nsec / 1000000;
++}
++
++static int hw_tls_same_leaf(X509* left, X509* right) {
++    unsigned char a[EVP_MAX_MD_SIZE], b[EVP_MAX_MD_SIZE];
++    unsigned int na=0, nb=0;
++    return left != NULL && right != NULL
++        && X509_digest(left, EVP_sha256(), a, &na) == 1
++        && X509_digest(right, EVP_sha256(), b, &nb) == 1
++        && na == 32 && nb == 32 && CRYPTO_memcmp(a,b,32) == 0;
++}
++
++typedef struct hw_tls_socket_data {
++    guac_socket_ssl_data base;
++    pid_t process;
++    uint64_t ticket;
++    void (*close_owned)(int,uint64_t);
++} hw_tls_socket_data;
++static int hw_tls_buffered_select(guac_socket* socket, int usec_timeout) {
++    hw_tls_socket_data* owned=(hw_tls_socket_data*)socket->data;
++    /* Never inspect copied SSL state in the post-fork child. */
++    if(owned->process!=getpid()) {
++        guac_error=GUAC_STATUS_INTERNAL_ERROR;
++        guac_error_message="HyperWatch TLS socket belongs to another process";
++        return -1;
++    }
++    /* OpenSSL may already hold authenticated, processed application bytes.
++     * Waiting on the TCP fd alone would miss those bytes. Unprocessed or
++     * partial records are NOT asserted readable via SSL_has_pending(). */
++    if(SSL_pending(owned->base.ssl)>0)return 1;
++    return __guac_socket_ssl_select_handler(socket,usec_timeout);
++}
++static int hw_tls_no_io_free(guac_socket* socket) {
++    hw_tls_socket_data* owned=(hw_tls_socket_data*)socket->data;
++    /* The atfork hook already closed this child's inherited TCP fd. Its
++     * copied SSL/lock state is never ours to operate or close by old number. */
++    if(owned->process!=getpid())return 0;
++    /* Exact process/row/generation callback owns fd closure. No TLS/network
++     * shutdown can block an expired or unauthenticated cleanup path. */
++    SSL_free(owned->base.ssl);
++    owned->close_owned(owned->base.fd,owned->ticket);
++    if(pthread_mutex_destroy(&owned->base.socket_lock)!=0)abort();
++    OPENSSL_clear_free(owned,sizeof(*owned));
++    return 0;
++}
++void guac_socket_discard_secure_deadline(guac_socket* socket) {
++    if(socket==NULL || socket->free_handler!=hw_tls_no_io_free)abort();
++    guac_socket_free(socket);
++}
++guac_socket* guac_socket_open_secure_deadline(SSL_CTX* context, int fd,
++        int64_t accepted, X509* expected_peer,uint64_t ticket,
++        void (*close_owned)(int,uint64_t),int64_t* observed) {
++    SSL* ssl=NULL;
++    guac_socket* socket=NULL;
++    guac_socket_ssl_data* data=NULL;hw_tls_socket_data* owned=NULL;
++    int original_flags=-1, mutex_ready=0;
++    pthread_mutexattr_t attributes;
++    if (context == NULL || expected_peer == NULL || fd < 0 || ticket==0 || close_owned==NULL || observed==NULL || *observed!=accepted
++            || (SSL_CTX_get_verify_mode(context) &
++               (SSL_VERIFY_PEER|SSL_VERIFY_FAIL_IF_NO_PEER_CERT)) !=
++               (SSL_VERIFY_PEER|SSL_VERIFY_FAIL_IF_NO_PEER_CERT)
++            || hw_tls_observe(accepted,guac_tls_monotonic_millis(),observed) < 1)
++        goto reject;
++    ssl=SSL_new(context);
++    if(ssl==NULL || SSL_set_fd(ssl,fd)!=1)goto reject;
++    original_flags=fcntl(fd,F_GETFL,0);
++    if(original_flags<0 || fcntl(fd,F_SETFL,original_flags|O_NONBLOCK)<0)goto reject;
++    for(;;) {
++        int remaining=hw_tls_observe(accepted,guac_tls_monotonic_millis(),observed);
++        if(remaining<1)goto reject;
++        ERR_clear_error();
++        int result=SSL_accept(ssl);
++        if(result==1)break;
++        int error=SSL_get_error(ssl,result);
++        short wanted=error==SSL_ERROR_WANT_READ?POLLIN:error==SSL_ERROR_WANT_WRITE?POLLOUT:0;
++        if(!wanted)goto reject;
++        struct pollfd wait={fd,wanted,0};
++        for(;;) {
++            remaining=hw_tls_observe(accepted,guac_tls_monotonic_millis(),observed);
++            if(remaining<1)goto reject;
++            int ready=poll(&wait,1,remaining);
++            if(ready<0 && errno==EINTR)continue;
++            if(ready<1 || (wait.revents&(POLLERR|POLLHUP|POLLNVAL)) || !(wait.revents&wanted))goto reject;
++            break;
++        }
++    }
++    if(SSL_get_verify_result(ssl)!=X509_V_OK)goto reject;
++    X509* peer=SSL_get1_peer_certificate(ssl);
++    int same=hw_tls_same_leaf(peer,expected_peer);
++    X509_free(peer);
++    if(!same || hw_tls_observe(accepted,guac_tls_monotonic_millis(),observed)<1)goto reject;
++    if(fcntl(fd,F_SETFL,original_flags)<0)goto reject;
++    socket=guac_socket_alloc();
++    owned=OPENSSL_malloc(sizeof(*owned));data=owned==NULL?NULL:&owned->base;
++    if(socket==NULL || data==NULL)goto reject;
++    if(pthread_mutexattr_init(&attributes)!=0)goto reject;
++    if(pthread_mutexattr_setpshared(&attributes,PTHREAD_PROCESS_SHARED)!=0) {
++        pthread_mutexattr_destroy(&attributes);goto reject;
++    }
++    int initialized=pthread_mutex_init(&data->socket_lock,&attributes);
++    int destroyed=pthread_mutexattr_destroy(&attributes);
++    if(initialized==0)mutex_ready=1;
++    if(initialized!=0 || destroyed!=0)goto reject;
++    data->fd=fd;data->context=context;data->ssl=ssl;
++    owned->process=getpid();owned->ticket=ticket;owned->close_owned=close_owned;
++    /* All potentially blocking parsing/allocation/fd/mutex work is inside the
++     * same original window. Only fixed reference assignments follow. */
++    if(hw_tls_observe(accepted,guac_tls_monotonic_millis(),observed)<1)goto reject;
++    socket->data=data;
++    socket->read_handler=__guac_socket_ssl_read_handler;
++    socket->write_handler=__guac_socket_ssl_write_handler;
++    socket->select_handler=hw_tls_buffered_select;
++    socket->free_handler=hw_tls_no_io_free;
++    socket->lock_handler=__guac_socket_ssl_lock_handler;
++    socket->unlock_handler=__guac_socket_ssl_unlock_handler;
++    return socket;
++reject:
++    /* No SSL_shutdown on unauthenticated/expired sockets: it can block.
++     * SSL_set_fd uses a no-close BIO, so caller still owns fd exactly once. */
++    if(mutex_ready)pthread_mutex_destroy(&data->socket_lock);
++    if(owned!=NULL)OPENSSL_clear_free(owned,sizeof(*owned));
++    if(socket!=NULL)guac_socket_free(socket);
++    if(ssl!=NULL)SSL_free(ssl);
++    guac_error=GUAC_STATUS_TIMEOUT;
++    guac_error_message="HyperWatch authenticated TLS gate rejected";
++    return NULL;
++}
+--- a/src/libguac/guacamole/socket-ssl.h
++++ b/src/libguac/guacamole/socket-ssl.h
+@@ -33,0 +34 @@
++#include <stdint.h>
+@@ -81,0 +83,7 @@
++/* HyperWatch private-bundle additions; legacy symbol/signature preserved. */
++int64_t guac_tls_monotonic_millis(void);
++guac_socket* guac_socket_open_secure_deadline(SSL_CTX* context, int fd,
++        int64_t accepted, X509* expected_peer,uint64_t ticket,
++        void (*close_owned)(int,uint64_t),int64_t* observed);
++void guac_socket_discard_secure_deadline(guac_socket* socket);
++
+--- /dev/null
++++ b/src/libguac/guacamole/hyperwatch-tls-deadline.h
+@@ -0,0 +1,19 @@
++/* HyperWatch private bundle policy. MIT, see repository LICENSE. */
++#ifndef HYPERWATCH_TLS_DEADLINE_H
++#define HYPERWATCH_TLS_DEADLINE_H
++#include <stdint.h>
++#include <limits.h>
++/* Return remaining milliseconds, or -1. No clock/reset/factory authority. */
++static int hw_tls_remaining(int64_t accepted, int64_t now) {
++    if (accepted < 0 || accepted > INT64_MAX - 5000 || now < accepted
++            || now - accepted >= 5000)
++        return -1;
++    return (int) (5000 - (now - accepted));
++}
++static int hw_tls_observe(int64_t accepted,int64_t now,int64_t* last) {
++    if(last==0)return -1;
++    int remaining=hw_tls_remaining(accepted,now);
++    if(*last<accepted || now<*last || remaining<1){*last=-1;return -1;}
++    *last=now;return remaining;
++}
++#endif

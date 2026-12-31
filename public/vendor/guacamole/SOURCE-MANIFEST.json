@@ -1,0 +1,30 @@
+{
+  "component": "guacamole-common-js",
+  "version": "1.6.0",
+  "upstream": "https://guacamole.apache.org/releases/1.6.0/",
+  "sourceArchive": "guacamole-1.6.0.war",
+  "sourceArchiveSha256": "b41ceb1e2df010b54db563e0b00edb8d5fe9f073c6168462e4c978df0fc6e716",
+  "files": [
+    {
+      "sourceMember": "guacamole-common-js/all.min.js",
+      "path": "guacamole-common-1.6.0.min.js",
+      "bytes": 78778,
+      "sha256": "cc89f710ecc544477dbe6bfea453fab752dafa1b1ab9770f523676e7b744b44a"
+    },
+    {
+      "sourceMember": "META-INF/LICENSE",
+      "path": "UPSTREAM-WAR-LICENSE.txt",
+      "bytes": 63773,
+      "sha256": "f6744ab1e4977d9a1849688dd7c437c59afc69502498851866fd76b5382a5e36",
+      "sourceBytes": 63823,
+      "sourceSha256": "d617dfd25c416cb9a7532be2f014270566681a8c6a0cd6b5cf98a8e7166a1df5",
+      "transform": "strip-trailing-ascii-space-tab-preserve-lf"
+    },
+    {
+      "sourceMember": "META-INF/NOTICE",
+      "path": "UPSTREAM-WAR-NOTICE.txt",
+      "bytes": 1088,
+      "sha256": "a3f3e4add6c16deb79802bdb10fdf552f5b727557023656915a37c5aa48b1a66"
+    }
+  ]
+}

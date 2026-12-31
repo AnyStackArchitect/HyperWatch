@@ -1,0 +1,138 @@
+{
+  "version": "8.23.4",
+  "upstreamCommit": "ad13b491cb21315e96a720087003322b59da0ccd",
+  "tarballSha256": "59990f8b4b3109a7ad3ce00796bf5bfc59a87e2897e9d104b799e0517339ac76",
+  "upstreamRelease": "https://github.com/websockets/ws/releases/tag/8.23.4",
+  "files": [
+    {
+      "path": "LICENSE",
+      "upstreamSha256": "2b29dcfe0d6471f7e8c92c5fb38c9f93edee10330937055440192f1832b1ecef",
+      "sha256": "2b29dcfe0d6471f7e8c92c5fb38c9f93edee10330937055440192f1832b1ecef",
+      "bytes": 1183,
+      "patch": null
+    },
+    {
+      "path": "browser.js",
+      "upstreamSha256": "010da44addea1d88b2b732540c3f1fd0cbcb28926b96623d4c64222e0ead2d0e",
+      "sha256": "010da44addea1d88b2b732540c3f1fd0cbcb28926b96623d4c64222e0ead2d0e",
+      "bytes": 176,
+      "patch": null
+    },
+    {
+      "path": "index.js",
+      "upstreamSha256": "924564d5be26d59b9682c4263f68320e48dde7240bd2d1ad17ec305537429dd2",
+      "sha256": "924564d5be26d59b9682c4263f68320e48dde7240bd2d1ad17ec305537429dd2",
+      "bytes": 796,
+      "patch": null
+    },
+    {
+      "path": "lib/buffer-util.js",
+      "upstreamSha256": "623dc330f5b5893ce08d37a373a8c2009fa8bb287ded91fdd64e435457e0fcca",
+      "sha256": "1d8f44630557154af77dc1e99be361bbf2dcbd8beddde09aa3ba283180f3074d",
+      "bytes": 4159,
+      "patch": "remove-optional-bufferutil-loader"
+    },
+    {
+      "path": "lib/constants.js",
+      "upstreamSha256": "391e823142b8b370e55a2fd32b022deaf03b8415c56000009674ebc86a0b4f86",
+      "sha256": "391e823142b8b370e55a2fd32b022deaf03b8415c56000009674ebc86a0b4f86",
+      "bytes": 503,
+      "patch": null
+    },
+    {
+      "path": "lib/event-target.js",
+      "upstreamSha256": "c45d3c6e12d170c860c0c3f1a050aa0f864d9806632b609a1e607d675aba128c",
+      "sha256": "c45d3c6e12d170c860c0c3f1a050aa0f864d9806632b609a1e607d675aba128c",
+      "bytes": 7321,
+      "patch": null
+    },
+    {
+      "path": "lib/extension.js",
+      "upstreamSha256": "852564f0f6b460287043803eae732666fb5610f676874354fc89f06aa4e986ed",
+      "sha256": "852564f0f6b460287043803eae732666fb5610f676874354fc89f06aa4e986ed",
+      "bytes": 6183,
+      "patch": null
+    },
+    {
+      "path": "lib/limiter.js",
+      "upstreamSha256": "e0469d4b83f6ba764b15f80e1766b75c136fbff68f048f4c050f0b1c7f065f69",
+      "sha256": "e0469d4b83f6ba764b15f80e1766b75c136fbff68f048f4c050f0b1c7f065f69",
+      "bytes": 1034,
+      "patch": null
+    },
+    {
+      "path": "lib/permessage-deflate.js",
+      "upstreamSha256": "d7b2abde7973be67ca057681ddb8d38031478814906241583b8cc6ec1cc16ec0",
+      "sha256": "d7b2abde7973be67ca057681ddb8d38031478814906241583b8cc6ec1cc16ec0",
+      "bytes": 15827,
+      "patch": null
+    },
+    {
+      "path": "lib/receiver.js",
+      "upstreamSha256": "477318e068f686775d8203bbdc77fb9a5e378cc7f94a9befc07360797342d477",
+      "sha256": "477318e068f686775d8203bbdc77fb9a5e378cc7f94a9befc07360797342d477",
+      "bytes": 19481,
+      "patch": null
+    },
+    {
+      "path": "lib/sender.js",
+      "upstreamSha256": "b343e24310aeb924e713767fb7cd445bccf4f3cc3504ceb2c56ce76b89c1cf45",
+      "sha256": "b343e24310aeb924e713767fb7cd445bccf4f3cc3504ceb2c56ce76b89c1cf45",
+      "bytes": 16962,
+      "patch": null
+    },
+    {
+      "path": "lib/stream.js",
+      "upstreamSha256": "a56fcb6e2b152097ee820b6f5410b1f71e59819b45d08d9f8bda588fe39070ec",
+      "sha256": "a56fcb6e2b152097ee820b6f5410b1f71e59819b45d08d9f8bda588fe39070ec",
+      "bytes": 4204,
+      "patch": null
+    },
+    {
+      "path": "lib/subprotocol.js",
+      "upstreamSha256": "be3f6323d6f549568577dcba9004c1479d95c65a7abb0fe0c582875b9fac0b7c",
+      "sha256": "be3f6323d6f549568577dcba9004c1479d95c65a7abb0fe0c582875b9fac0b7c",
+      "bytes": 1498,
+      "patch": null
+    },
+    {
+      "path": "lib/validation.js",
+      "upstreamSha256": "ccf4c146401e00fa0e5d46ededf256e53a2b5ace832880933566f9a26d22e62e",
+      "sha256": "a1d52f31af0355474ec927816e46050bb806c092e8733dec1aa6ef34f74aa4c1",
+      "bytes": 3682,
+      "patch": "remove-optional-utf8-native-loader"
+    },
+    {
+      "path": "lib/websocket-server.js",
+      "upstreamSha256": "831d11e8b717c2f0729246a44e735ccf6645bbff08804f1e0698f1ca2d78e248",
+      "sha256": "831d11e8b717c2f0729246a44e735ccf6645bbff08804f1e0698f1ca2d78e248",
+      "bytes": 17264,
+      "patch": null
+    },
+    {
+      "path": "lib/websocket.js",
+      "upstreamSha256": "80be452383aab2073f632abf3825f61454e458fc6487b05d770ee15bb0ff5a23",
+      "sha256": "80be452383aab2073f632abf3825f61454e458fc6487b05d770ee15bb0ff5a23",
+      "bytes": 39986,
+      "patch": null
+    },
+    {
+      "path": "wrapper.mjs",
+      "upstreamSha256": "fe154662301fd558f935f9c217fccbe7a7dac02ff39e648a000589403ff27c7f",
+      "sha256": "fe154662301fd558f935f9c217fccbe7a7dac02ff39e648a000589403ff27c7f",
+      "bytes": 554,
+      "patch": null
+    },
+    {
+      "path": "package.json",
+      "upstreamSha256": null,
+      "sha256": "fbf811fd87c8b116f20a6976abf96b84fb0dd7c31ddf22b9f4b63deda0cd4462",
+      "bytes": 285,
+      "patch": "minimal-commonjs-package-with-no-install-scripts-or-peers"
+    }
+  ],
+  "optionalNativeAddonLoading": false,
+  "networkAtRuntimeRequired": false,
+  "productionActivated": false,
+  "scope": "candidate data preparation only"
+}

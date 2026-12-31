@@ -1,0 +1,31 @@
+# Copyright (c) 2026 Eric Black
+# SPDX-License-Identifier: AGPL-3.0-only
+
+# Legal notices are byte-identical to their pinned upstream release.
+# Windows Git must not expand LF to CRLF for this third-party license.
+THIRD-PARTY-NOTICES/Node.js-24.24.0-LICENSE.txt -text
+docs/third-party/WSL/LICENSE -text
+docs/third-party/WSL/NOTICE.txt -text -whitespace
+
+# The script of an independent review is kept byte for byte.
+/tests/accepted/** -text
+
+# Build and package hashes pin raw checkout bytes on Windows and Linux.
+/.gitattributes -text
+
+# The managed Linux bundle must contain the exact packaged supervisor bytes.
+/src/gateway-linux-supervisor.py -text
+
+# Acquisition recipe and lock are source-bound across Windows/Linux checkouts.
+/verification/gateway-build/** -text
+/tests/test_gateway_build.py -text
+
+# Reviewed ws source hashes bind exact upstream or explicitly patched LF bytes.
+/src/vendor/ws/** -text
+
+# Package-owned Guacamole browser assets retain exact pinned packaged bytes.
+/public/vendor/guacamole/** -text
+
+# Every file keeps the encoding and line endings it is stored with.
+* -text
+LICENSE -text

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Eric Black
+     SPDX-License-Identifier: AGPL-3.0-only -->
+
+<configuration>
+  <location path="." inheritInChildApplications="false">
+    <system.webServer>
+      <defaultDocument enabled="true">
+        <files>
+          <clear />
+          <add value="index.html" />
+        </files>
+      </defaultDocument>
+      <directoryBrowse enabled="false" />
+      <httpErrors errorMode="Custom" existingResponse="PassThrough" />
+      <httpProtocol>
+        <customHeaders>
+          <remove name="Content-Security-Policy" />
+          <remove name="X-Frame-Options" />
+          <remove name="X-Content-Type-Options" />
+          <remove name="Referrer-Policy" />
+          <remove name="Strict-Transport-Security" />
+          <add name="Content-Security-Policy" value="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'" />
+          <add name="X-Frame-Options" value="DENY" />
+          <add name="X-Content-Type-Options" value="nosniff" />
+          <add name="Referrer-Policy" value="no-referrer" />
+          <add name="Strict-Transport-Security" value="max-age=31536000; includeSubDomains" />
+        </customHeaders>
+      </httpProtocol>
+      <rewrite>
+        <rules>
+          <clear />
+          <rule name="HyperWatch public root" stopProcessing="true">
+            <match url="^$" />
+            <action type="None" />
+          </rule>
+          <rule name="HyperWatch public asset allowlist" stopProcessing="true">
+            <match url="^(?:signin\.(?:css|js)|assets/(?:appearance\.js|hyperwatch-mark\.svg|hyperwatch-lockup\.svg|hyperwatch-mark-64\.png|hyperwatch-splash-background\.svg))$" ignoreCase="false" />
+            <action type="None" />
+          </rule>
+          <rule name="HyperWatch protected application boundary" stopProcessing="true">
+            <match url="^app(?:/.*)?$" ignoreCase="true" />
+            <action type="None" />
+          </rule>
+          <rule name="Deny all other anonymous HyperWatch paths" stopProcessing="true">
+            <match url=".*" />
+            <action type="CustomResponse" statusCode="404" statusReason="Not Found" statusDescription="Not Found" />
+          </rule>
+        </rules>
+      </rewrite>
+    </system.webServer>
+  </location>
+</configuration>

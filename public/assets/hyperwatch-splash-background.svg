@@ -1,0 +1,98 @@
+<!-- Copyright (c) 2026 Eric Black
+     SPDX-License-Identifier: AGPL-3.0-only -->
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" role="img" aria-labelledby="title desc">
+  <title id="title">HyperWatch infrastructure background</title>
+  <desc id="desc">Subtle technical grid with dotted map field, telemetry lines, server racks, node points, and capacity bars.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f7fbff"/>
+      <stop offset=".55" stop-color="#eef6ff"/>
+      <stop offset="1" stop-color="#f8fbff"/>
+    </linearGradient>
+    <linearGradient id="rack" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#cfe3f6" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#9fc4e7" stop-opacity=".18"/>
+    </linearGradient>
+    <pattern id="grid" width="80" height="80" patternUnits="userSpaceOnUse">
+      <path d="M80 0H0V80" fill="none" stroke="#7fb2df" stroke-opacity=".16" stroke-width="1"/>
+    </pattern>
+    <pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="2.2" fill="#54a7ef" fill-opacity=".55"/>
+    </pattern>
+    <filter id="soft" x="-10%" y="-10%" width="120%" height="120%">
+      <feGaussianBlur stdDeviation="12"/>
+    </filter>
+  </defs>
+
+  <rect width="1600" height="900" fill="url(#bg)"/>
+  <rect width="1600" height="900" fill="url(#grid)"/>
+  <ellipse cx="820" cy="420" rx="560" ry="360" fill="#ffffff" opacity=".72" filter="url(#soft)"/>
+
+  <!-- dotted world-map field -->
+  <g opacity=".72" fill="url(#dots)">
+    <path d="M0 135h35l18 16 32 4 19 22 26 2 10 23 32 6 21 22 31 5 9 22 36 8 24 25 29 5 14 20 30 5 10 26 37 8 8 22 34 7 5 28-42 3-20-13-22 10-35-3-24-20-31 4-22-15-34-5-31-27-25 1-14-21-28-4-18-22-33-2-10-22-32-5-23-20-34-2-17-22-34-2z"/>
+  </g>
+
+  <!-- telemetry curves -->
+  <g fill="none" stroke-linecap="round">
+    <path d="M-80 470 C120 355 260 630 500 495 S760 430 860 535" stroke="#1479e8" stroke-opacity=".75" stroke-width="2.2"/>
+    <path d="M-70 425 C100 310 230 590 470 455 S735 380 855 485" stroke="#6eb5f0" stroke-opacity=".48" stroke-width="1.35"/>
+    <path d="M-60 560 C125 430 280 690 520 535 S760 455 880 555" stroke="#7fc2f5" stroke-opacity=".35" stroke-width="1.2"/>
+    <path d="M120 705 C270 590 355 470 500 505 S670 655 835 590" stroke="#4aa2ec" stroke-opacity=".38" stroke-width="1.25"/>
+    <path d="M1090 315 C1205 205 1300 230 1410 350 S1500 420 1620 360" stroke="#5cacee" stroke-opacity=".42" stroke-width="1.2"/>
+  </g>
+
+  <!-- telemetry nodes -->
+  <g fill="#43a5ef">
+    <circle cx="58" cy="470" r="7"/>
+    <circle cx="126" cy="548" r="9" opacity=".85"/>
+    <circle cx="238" cy="692" r="6"/>
+    <circle cx="432" cy="515" r="7"/>
+    <circle cx="1328" cy="250" r="6" opacity=".65"/>
+    <circle cx="1540" cy="438" r="7"/>
+  </g>
+
+  <!-- right-side server racks -->
+  <g transform="translate(1370 18)" opacity=".42">
+    <g>
+      <path d="M0 95 74 55 74 315 0 355Z" fill="url(#rack)" stroke="#8db9df" stroke-opacity=".45"/>
+      <path d="M74 55 112 78 112 334 74 315Z" fill="#bad5ed" fill-opacity=".24" stroke="#8db9df" stroke-opacity=".35"/>
+      <path d="M0 95 38 118 112 78 74 55Z" fill="#d8e9f7" fill-opacity=".48" stroke="#8db9df" stroke-opacity=".35"/>
+      <g stroke="#86b8e1" stroke-opacity=".38">
+        <path d="M14 142 60 117"/><path d="M14 176 60 151"/><path d="M14 210 60 185"/><path d="M14 244 60 219"/><path d="M14 278 60 253"/>
+      </g>
+    </g>
+    <g transform="translate(80,-55)">
+      <path d="M0 95 74 55 74 315 0 355Z" fill="url(#rack)" stroke="#8db9df" stroke-opacity=".45"/>
+      <path d="M74 55 112 78 112 334 74 315Z" fill="#bad5ed" fill-opacity=".24" stroke="#8db9df" stroke-opacity=".35"/>
+      <path d="M0 95 38 118 112 78 74 55Z" fill="#d8e9f7" fill-opacity=".48" stroke="#8db9df" stroke-opacity=".35"/>
+      <g stroke="#86b8e1" stroke-opacity=".38">
+        <path d="M14 142 60 117"/><path d="M14 176 60 151"/><path d="M14 210 60 185"/><path d="M14 244 60 219"/><path d="M14 278 60 253"/>
+      </g>
+    </g>
+    <g transform="translate(150,85)">
+      <path d="M0 95 74 55 74 315 0 355Z" fill="url(#rack)" stroke="#8db9df" stroke-opacity=".45"/>
+      <path d="M74 55 112 78 112 334 74 315Z" fill="#bad5ed" fill-opacity=".24" stroke="#8db9df" stroke-opacity=".35"/>
+      <path d="M0 95 38 118 112 78 74 55Z" fill="#d8e9f7" fill-opacity=".48" stroke="#8db9df" stroke-opacity=".35"/>
+      <g stroke="#86b8e1" stroke-opacity=".38">
+        <path d="M14 142 60 117"/><path d="M14 176 60 151"/><path d="M14 210 60 185"/><path d="M14 244 60 219"/><path d="M14 278 60 253"/>
+      </g>
+    </g>
+  </g>
+
+  <!-- small lower-right bar chart -->
+  <g transform="translate(1485 650)" fill="#4aa2ec" opacity=".42">
+    <rect x="0" y="82" width="14" height="68" rx="2"/>
+    <rect x="24" y="54" width="14" height="96" rx="2"/>
+    <rect x="48" y="24" width="14" height="126" rx="2"/>
+    <rect x="72" y="0" width="14" height="150" rx="2"/>
+  </g>
+
+  <!-- light lower-right telemetry dots -->
+  <g fill="#4aa2ec" opacity=".45">
+    <circle cx="1210" cy="720" r="2.2"/><circle cx="1230" cy="720" r="2.2"/><circle cx="1250" cy="720" r="2.2"/>
+    <circle cx="1210" cy="740" r="2.2"/><circle cx="1230" cy="740" r="2.2"/><circle cx="1250" cy="740" r="2.2"/>
+    <circle cx="1210" cy="760" r="2.2"/><circle cx="1230" cy="760" r="2.2"/><circle cx="1250" cy="760" r="2.2"/>
+  </g>
+</svg>

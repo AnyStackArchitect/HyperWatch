@@ -1,0 +1,147 @@
+/* Copyright (c) 2026 Eric Black
+ * SPDX-License-Identifier: AGPL-3.0-only */
+
+:root {
+  color-scheme: light;
+  font-family: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--theme-surface-deep, #f4f6f8);
+  color: var(--theme-info-text, #172033);
+}
+:root[data-theme="dark"] {
+  color-scheme:dark;
+  --theme-text:#e7edf5;--theme-muted:#aab9cc;
+  --theme-surface:#16212e;--theme-surface-raised:#1c2938;--theme-surface-deep:#101820;
+  --theme-border:#41536a;--theme-shadow:rgba(0,0,0,.4);
+  --theme-info-text:#8ac3ff;--theme-info-bg:#152e47;--theme-info-border:#365d84;
+  --theme-success-text:#86dfb4;--theme-success-bg:#14352d;--theme-success-border:#326953;
+  --theme-warning-text:#f2cb82;--theme-warning-bg:#3a2c18;--theme-warning-border:#806238;
+  --theme-danger-text:#ffabb2;--theme-danger-bg:#40232d;--theme-danger-border:#88505c;
+  --theme-accent-solid:#1769aa;
+}
+:root[data-theme="dark"] body { background:#101820; }
+:root[data-theme="dark"] .auth-lockup { background:#e7edf5;padding:10px;border-radius:6px; }
+* { box-sizing: border-box; }
+html, body { min-width: 320px; min-height: 100%; margin: 0; }
+body {
+  min-height: 100vh;
+  background:
+    url('/assets/hyperwatch-splash-background.svg') center center / cover no-repeat fixed,
+    var(--theme-surface-deep, #f4f6f8);
+}
+.auth-shell {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 32px 18px;
+}
+.auth-card {
+  width: min(430px,100%);
+  padding: 42px 42px 34px;
+  border: 1px solid var(--theme-info-border, #dfe5ec);
+  border-radius: 14px;
+  background: var(--theme-surface, #fff);
+  box-shadow: 0 18px 55px var(--theme-shadow, rgba(16,24,40,.10));
+}
+.auth-lockup {
+  display: block;
+  width: min(248px,82%);
+  height: auto;
+  margin: 0 auto 34px;
+}
+h1 {
+  margin: 0;
+  color: var(--theme-info-text, #111827);
+  font-size: 29px;
+  line-height: 1.15;
+  letter-spacing: -.55px;
+}
+.auth-copy {
+  margin: 10px 0 22px;
+  color: var(--theme-muted, #536174);
+  font-size: 15px;
+  line-height: 1.55;
+}
+.primary-action,
+.secondary-action {
+  width: 100%;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.primary-action {
+  border: 1px solid var(--theme-info-border, #0f67c7);
+  background: var(--theme-accent-solid, #1479e8);
+  color: #fff;
+  box-shadow: 0 1px 2px var(--theme-shadow, rgba(16,24,40,.08));
+}
+.primary-action:hover { background: var(--theme-accent-solid, #0f67c7); }
+.sign-in-icon {
+  width: 18px;
+  height: 18px;
+  margin-right: 8px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.secondary-action {
+  margin-top: 6px;
+  border: 1px solid var(--theme-info-border, #cbd5e1);
+  background: var(--theme-surface, #fff);
+  color: var(--theme-info-text, #1769aa);
+}
+.secondary-action:hover { background: var(--theme-info-bg, #f8fafc); }
+.primary-action:focus-visible,
+.secondary-action:focus-visible {
+  outline: 3px solid var(--theme-info-border, rgba(20,121,232,.35));
+  outline-offset: 3px;
+}
+.auth-footer {
+  margin: 24px 0 0;
+  padding-top: 20px;
+  border-top: 1px solid var(--theme-border, #eef1f4);
+  color: var(--theme-muted, #7b8798);
+  font-size: 12px;
+  line-height: 1.45;
+  text-align: center;
+}
+.auth-state { text-align: center; }
+.auth-state .auth-lockup { margin-bottom: 26px; }
+.state-icon {
+  width: 42px;
+  height: 42px;
+  margin: 0 auto 16px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--theme-danger-border, #f2c8cc);
+  border-radius: 50%;
+  background: var(--theme-danger-bg, #fff1f2);
+  color: var(--theme-danger-text, #b4232d);
+  font-size: 22px;
+  font-weight: 800;
+}
+.state-icon.unavailable {
+  border-color: var(--theme-warning-border, #f0d5a8);
+  background: var(--theme-warning-bg, #fff7e6);
+  color: var(--theme-warning-text, #8a5a13);
+}
+.state-help {
+  margin: -8px 0 20px;
+  color: var(--theme-muted, #667085);
+  font-size: 13px;
+  line-height: 1.5;
+}
+@media (max-width: 520px) {
+  .auth-shell { padding: 20px 12px; }
+  .auth-card { padding: 32px 24px 26px; border-radius: 11px; }
+  .auth-lockup { width: min(220px,84%); margin-bottom: 28px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; }
+}

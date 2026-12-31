@@ -1,0 +1,2545 @@
+--- a/src/protocols/rdp/channels/rdpdr/rdpdr-fs-messages.c
++++ b/src/protocols/rdp/channels/rdpdr/rdpdr-fs-messages.c
+@@ -266,8 +266,9 @@ void guac_rdpdr_fs_process_close(guac_rdp_common_svc* svc,
+     if (file == NULL)
+         return;
+ 
+-    /* If file was written to, and it's in the \Download folder, start stream */
+-    if (file->bytes_written > 0
++    /* If file was written to, and it's in the \Download folder, start stream.
++     * Do not offer a file for which the drive had no room. */
++    if (file->bytes_written > 0 && !file->incomplete
+             && strncmp(file->absolute_path, "\\Download\\", 10) == 0
+ 			&& !((guac_rdp_fs*) device->data)->disable_download) {
+         guac_client_for_owner(svc->client, guac_rdp_download_to_user, file->absolute_path);
+--- a/src/protocols/rdp/download.c
++++ b/src/protocols/rdp/download.c
+@@ -71,6 +71,7 @@ int guac_rdp_download_ack_handler(guac_user* user, guac_stream* stream,
+ 
+         /* If EOF, send end */
+         else if (bytes_read == 0) {
++            guac_rdp_fs_close(fs, download_status->file_id);
+             guac_protocol_send_end(user->socket, stream);
+             guac_user_free_stream(user, stream);
+             guac_mem_free(download_status);
+@@ -80,6 +81,7 @@ int guac_rdp_download_ack_handler(guac_user* user, guac_stream* stream,
+         else {
+             guac_user_log(user, GUAC_LOG_ERROR,
+                     "Error reading file for download");
++            guac_rdp_fs_close(fs, download_status->file_id);
+             guac_protocol_send_end(user->socket, stream);
+             guac_user_free_stream(user, stream);
+             guac_mem_free(download_status);
+@@ -89,9 +91,13 @@ int guac_rdp_download_ack_handler(guac_user* user, guac_stream* stream,
+ 
+     }
+ 
+-    /* Otherwise, return stream to user */
+-    else
++    /* Otherwise, return stream to user. A file from the \Download folder is
++     * already deleted, and only gives its space back once it is closed. */
++    else {
++        guac_rdp_fs_close(fs, download_status->file_id);
+         guac_user_free_stream(user, stream);
++        guac_mem_free(download_status);
++    }
+ 
+     return 0;
+ 
+@@ -169,9 +175,11 @@ int guac_rdp_download_get_handler(guac_user* user, guac_object* object,
+ 
+     }
+ 
+-    else
++    else {
++        guac_rdp_fs_close(fs, file_id);
+         guac_client_log(client, GUAC_LOG_INFO, "Unable to download file "
+                 "\"%s\", file downloads have been disabled.", name);
++    }
+ 
+     guac_socket_flush(user->socket);
+     return 0;
+--- a/src/protocols/rdp/fs.c
++++ b/src/protocols/rdp/fs.c
+@@ -17,6 +17,8 @@
+  * under the License.
+  */
+ 
++#include "config.h"
++
+ #include "fs.h"
+ #include "download.h"
+ #include "upload.h"
+@@ -36,13 +38,381 @@
+ #include <errno.h>
+ #include <fcntl.h>
+ #include <fnmatch.h>
++#include <inttypes.h>
++#include <limits.h>
++#include <pthread.h>
+ #include <stdio.h>
+ #include <stdlib.h>
+ #include <string.h>
++#include <sys/file.h>
+ #include <sys/stat.h>
+-#include <sys/statvfs.h>
++#include <sys/xattr.h>
++#include <time.h>
+ #include <unistd.h>
+ 
++/**
++ * Waits for the given lock for a short time only, as a session must not stop
++ * because of another one.
++ *
++ * @param fd
++ *     The file descriptor to lock exclusively.
++ *
++ * @return
++ *     Zero if locked, otherwise an errno value.
++ */
++static int guac_rdp_storage_lock(int fd) {
++
++    const struct timespec pause = { .tv_nsec = 10000000 };
++
++    for (int attempt = 0; attempt < 100; attempt++) {
++        if (flock(fd, LOCK_EX | LOCK_NB) == 0)
++            return 0;
++        if (errno != EWOULDBLOCK && errno != EINTR)
++            return errno;
++        nanosleep(&pause, NULL);
++    }
++
++    return EWOULDBLOCK;
++
++}
++
++/**
++ * Records the reservation of the given storage at its folder.
++ *
++ * @param storage
++ *     The storage whose reservation should change.
++ *
++ * @param bytes
++ *     The new reservation, in bytes.
++ *
++ * @return
++ *     Zero if successful, non-zero otherwise.
++ */
++static int guac_rdp_storage_record(guac_rdp_storage* storage, uint64_t bytes) {
++
++    char value[32];
++    int length = snprintf(value, sizeof(value), "%" PRIu64, bytes);
++
++    if (fsetxattr(storage->folder_fd, GUAC_RDP_STORAGE_ATTRIBUTE,
++                value, length, 0))
++        return 1;
++
++    storage->reserved = bytes;
++    return 0;
++
++}
++
++/**
++ * Reads what all other folders below the common root have reserved.
++ *
++ * @param storage
++ *     The storage which should not be counted.
++ *
++ * @param total
++ *     A pointer which receives the sum, in bytes.
++ *
++ * @return
++ *     Zero if successful, non-zero if the sum cannot be determined.
++ */
++static int guac_rdp_storage_others(guac_rdp_storage* storage, uint64_t* total) {
++
++    struct stat own;
++    struct dirent* item;
++    uint64_t sum = 0;
++    int failed = 0;
++
++    if (fstat(storage->folder_fd, &own))
++        return 1;
++
++    int fd = openat(storage->root_fd, ".", O_RDONLY | O_DIRECTORY | O_CLOEXEC);
++    DIR* root = fd < 0 ? NULL : fdopendir(fd);
++    if (root == NULL) {
++        if (fd >= 0)
++            close(fd);
++        return 1;
++    }
++
++    while (!failed && (errno = 0, item = readdir(root)) != NULL) {
++
++        if (strcmp(item->d_name, ".") == 0 || strcmp(item->d_name, "..") == 0
++                || item->d_ino == own.st_ino)
++            continue;
++
++        /* A folder may disappear at any time, as nobody holds an old one */
++        int folder = openat(storage->root_fd, item->d_name,
++                O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
++        if (folder < 0) {
++            failed = errno != ENOENT;
++            continue;
++        }
++
++        /* A folder without a reservation does not contain anything yet */
++        char value[32];
++        char* end = value;
++        ssize_t length = fgetxattr(folder, GUAC_RDP_STORAGE_ATTRIBUTE,
++                value, sizeof(value) - 1);
++        if (length > 0) {
++            value[length] = '\0';
++            uint64_t reserved = strtoull(value, &end, 10);
++            failed = *end != '\0' || reserved > GUAC_RDP_STORAGE_TOTAL;
++            sum += reserved;
++        }
++        else
++            failed = length == 0 || errno != ENODATA;
++
++        close(folder);
++
++    }
++
++    /* A list which ended early is not a sum */
++    if (item == NULL && errno != 0)
++        failed = 1;
++
++    closedir(root);
++    *total = sum;
++    return failed;
++
++}
++
++int guac_rdp_storage_open(guac_rdp_storage* storage, const char* path) {
++
++    int result = 0;
++    struct stat held, named;
++    struct dirent* item;
++    char parent[GUAC_RDP_FS_MAX_PATH];
++
++    storage->root_fd = -1;
++    storage->folder_fd = -1;
++    storage->reserved = 0;
++
++    const char* name = strrchr(path, '/');
++    if (name == NULL || name == path || name[1] == '\0'
++            || name - path >= sizeof(parent))
++        return EINVAL;
++
++    memcpy(parent, path, name - path);
++    parent[name - path] = '\0';
++    name++;
++
++    storage->root_fd = open(parent,
++            O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
++    if (storage->root_fd < 0)
++        return errno;
++
++    if (mkdirat(storage->root_fd, name, S_IRWXU) && errno != EEXIST)
++        result = errno;
++
++    else if ((storage->folder_fd = openat(storage->root_fd, name,
++                    O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)) < 0)
++        result = errno;
++
++    /* Only one process may use a folder, and only while it has its name. The
++     * supervisor renames a folder before removing it. */
++    else if ((result = guac_rdp_storage_lock(storage->folder_fd)) == 0) {
++        if (fstat(storage->folder_fd, &held) || fstatat(storage->root_fd, name,
++                    &named, AT_SYMLINK_NOFOLLOW))
++            result = errno;
++        else if (held.st_dev != named.st_dev || held.st_ino != named.st_ino)
++            result = ESTALE;
++    }
++
++    /* What another process left here was never counted by this one */
++    if (result == 0) {
++        int fd = openat(storage->folder_fd, ".",
++                O_RDONLY | O_DIRECTORY | O_CLOEXEC);
++        DIR* folder = fd < 0 ? NULL : fdopendir(fd);
++        if (folder == NULL) {
++            result = errno;
++            if (fd >= 0)
++                close(fd);
++        }
++        else {
++            while ((errno = 0, item = readdir(folder)) != NULL) {
++                if (strcmp(item->d_name, ".") && strcmp(item->d_name, "..")) {
++                    result = ENOTEMPTY;
++                    break;
++                }
++            }
++            if (item == NULL)
++                result = errno;
++            closedir(folder);
++        }
++    }
++
++    if (result == 0 && guac_rdp_storage_record(storage, 0))
++        result = errno;
++
++    if (result != 0)
++        guac_rdp_storage_close(storage);
++
++    return result;
++
++}
++
++int guac_rdp_storage_reserve(guac_rdp_storage* storage, uint64_t bytes,
++        uint64_t limit) {
++
++    uint64_t others;
++
++    if (bytes > limit)
++        return GUAC_RDP_FS_ENOSPC;
++
++    if (bytes <= storage->reserved)
++        return 0;
++
++    /* The sum is only valid while no other session changes its part */
++    if (guac_rdp_storage_lock(storage->root_fd))
++        return GUAC_RDP_FS_ESHARED;
++
++    int result = GUAC_RDP_FS_ESHARED;
++    if (!guac_rdp_storage_others(storage, &others)
++            && others <= GUAC_RDP_STORAGE_TOTAL
++            && bytes <= GUAC_RDP_STORAGE_TOTAL - others) {
++
++        /* Reserve a full step if there is room for it */
++        uint64_t target = (bytes + GUAC_RDP_STORAGE_STEP - 1)
++            / GUAC_RDP_STORAGE_STEP * GUAC_RDP_STORAGE_STEP;
++        if (target > limit)
++            target = limit;
++        if (target > GUAC_RDP_STORAGE_TOTAL - others)
++            target = GUAC_RDP_STORAGE_TOTAL - others;
++
++        if (!guac_rdp_storage_record(storage, target))
++            result = 0;
++
++    }
++
++    flock(storage->root_fd, LOCK_UN);
++    return result;
++
++}
++
++void guac_rdp_storage_close(guac_rdp_storage* storage) {
++
++    if (storage->folder_fd >= 0)
++        close(storage->folder_fd);
++    if (storage->root_fd >= 0)
++        close(storage->root_fd);
++
++    storage->folder_fd = -1;
++    storage->root_fd = -1;
++
++}
++
++/**
++ * Returns the entry which has the given inode.
++ *
++ * @param fs
++ *     The filesystem containing the entry.
++ *
++ * @param inode
++ *     The inode to find.
++ *
++ * @return
++ *     The entry, or NULL if there is none.
++ */
++static guac_rdp_fs_entry* guac_rdp_fs_find_entry(guac_rdp_fs* fs, ino_t inode) {
++
++    for (int i = 0; i < fs->entries_used; i++) {
++        if (fs->entries[i].inode == inode)
++            return &fs->entries[i];
++    }
++
++    return NULL;
++
++}
++
++/**
++ * Starts to count the file or folder with the given inode.
++ *
++ * @param fs
++ *     The filesystem which contains the file or folder.
++ *
++ * @param inode
++ *     The inode of the file or folder.
++ *
++ * @return
++ *     The new entry, or NULL if the drive has too many of them.
++ */
++static guac_rdp_fs_entry* guac_rdp_fs_add_entry(guac_rdp_fs* fs, ino_t inode) {
++
++    guac_rdp_fs_entry* entry = guac_rdp_fs_find_entry(fs, 0);
++
++    if (entry == NULL) {
++        if (fs->entries_used == GUAC_RDP_STORAGE_ENTRIES)
++            return NULL;
++        entry = &fs->entries[fs->entries_used++];
++    }
++
++    entry->inode = inode;
++    entry->bytes = 0;
++    entry->handles = 0;
++    entry->linked = 1;
++    fs->used += GUAC_RDP_STORAGE_ENTRY_COST;
++    return entry;
++
++}
++
++/**
++ * Updates what an entry counts, and stops counting it if it was deleted and
++ * nothing has it open.
++ *
++ * @param fs
++ *     The filesystem containing the entry.
++ *
++ * @param entry
++ *     The entry to update, or NULL if there is nothing to do.
++ *
++ * @param status
++ *     The current status of the file, or NULL if its content did not change.
++ */
++static void guac_rdp_fs_update_entry(guac_rdp_fs* fs, guac_rdp_fs_entry* entry,
++        const struct stat* status) {
++
++    if (entry == NULL)
++        return;
++
++    /* The list of names within a folder is part of what each entry costs */
++    if (status != NULL && S_ISREG(status->st_mode)) {
++        uint64_t bytes = (uint64_t) status->st_blocks * 512;
++        fs->used = fs->used - entry->bytes + bytes;
++        entry->bytes = bytes;
++    }
++
++    if (!entry->linked && entry->handles == 0) {
++        fs->used -= entry->bytes + GUAC_RDP_STORAGE_ENTRY_COST;
++        entry->bytes = 0;
++        entry->inode = 0;
++    }
++
++    /* Return what is not needed any more to the other sessions. If this fails,
++     * the larger reservation remains valid. */
++    uint64_t target = (fs->used / GUAC_RDP_STORAGE_STEP + 2)
++        * GUAC_RDP_STORAGE_STEP;
++    if (target < fs->storage.reserved)
++        guac_rdp_storage_record(&fs->storage, target);
++
++}
++
++/**
++ * Registers that a file or folder was deleted.
++ *
++ * @param fs
++ *     The filesystem which contained the file or folder.
++ *
++ * @param inode
++ *     The inode of the file or folder.
++ */
++static void guac_rdp_fs_deleted(guac_rdp_fs* fs, ino_t inode) {
++
++    guac_rdp_fs_entry* entry = guac_rdp_fs_find_entry(fs, inode);
++    if (entry != NULL) {
++        entry->linked = 0;
++        guac_rdp_fs_update_entry(fs, entry, NULL);
++    }
++
++}
++
+ guac_rdp_fs* guac_rdp_fs_alloc(guac_client* client, const char* drive_path,
+         int create_drive_path, int disable_download, int disable_upload) {
+ 
+@@ -60,7 +430,7 @@ guac_rdp_fs* guac_rdp_fs_alloc(guac_client* client, const char* drive_path,
+         }
+     }
+ 
+-    guac_rdp_fs* fs = guac_mem_alloc(sizeof(guac_rdp_fs));
++    guac_rdp_fs* fs = guac_mem_zalloc(sizeof(guac_rdp_fs));
+ 
+     fs->client = client;
+     fs->drive_path = guac_strdup(drive_path);
+@@ -69,11 +439,33 @@ guac_rdp_fs* guac_rdp_fs_alloc(guac_client* client, const char* drive_path,
+     fs->disable_download = disable_download;
+     fs->disable_upload = disable_upload;
+ 
++    pthread_mutex_init(&fs->lock, NULL);
++    fs->entries = guac_mem_zalloc(sizeof(guac_rdp_fs_entry),
++            GUAC_RDP_STORAGE_ENTRIES);
++    for (int i = 0; i < GUAC_RDP_FS_MAX_FILES; i++)
++        fs->files[i].fd = -1;
++
++    /* Without its own folder, the drive refuses everything */
++    int error = guac_rdp_storage_open(&fs->storage, drive_path);
++    if (error)
++        guac_client_log(client, GUAC_LOG_ERROR, "The drive of this session "
++                "is not available: %s", strerror(error));
++
+     return fs;
+ 
+ }
+ 
+ void guac_rdp_fs_free(guac_rdp_fs* fs) {
++
++    /* Give back the space of deleted files which are still open */
++    for (int i = 0; i < GUAC_RDP_FS_MAX_FILES; i++) {
++        if (fs->files[i].fd >= 0)
++            guac_rdp_fs_close(fs, i);
++    }
++
++    guac_rdp_storage_close(&fs->storage);
++    pthread_mutex_destroy(&fs->lock);
++    guac_mem_free(fs->entries);
+     guac_pool_free(fs->file_id_pool);
+     guac_mem_free(fs->drive_path);
+     guac_mem_free(fs);
+@@ -198,6 +590,7 @@ unsigned int guac_rdp_fs_get_status(int err) {
+     if (err == GUAC_RDP_FS_ENOENT)  return STATUS_NO_SUCH_FILE;
+     if (err == GUAC_RDP_FS_ENOTDIR) return STATUS_NOT_A_DIRECTORY;
+     if (err == GUAC_RDP_FS_ENOSPC)  return STATUS_DISK_FULL;
++    if (err == GUAC_RDP_FS_ESHARED) return STATUS_DISK_FULL;
+     if (err == GUAC_RDP_FS_EISDIR)  return STATUS_FILE_IS_A_DIRECTORY;
+     if (err == GUAC_RDP_FS_EACCES)  return STATUS_ACCESS_DENIED;
+     if (err == GUAC_RDP_FS_EEXIST)  return STATUS_OBJECT_NAME_COLLISION;
+@@ -210,7 +603,7 @@ unsigned int guac_rdp_fs_get_status(int err) {
+ 
+ }
+ 
+-int guac_rdp_fs_open(guac_rdp_fs* fs, const char* path,
++static int guac_rdp_fs_open_locked(guac_rdp_fs* fs, const char* path,
+         int access, int file_attributes, int create_disposition,
+         int create_options) {
+ 
+@@ -218,6 +611,8 @@ int guac_rdp_fs_open(guac_rdp_fs* fs, const char* path,
+     char normalized_path[GUAC_RDP_FS_MAX_PATH];
+ 
+     struct stat file_stat;
++    struct stat existing;
++    guac_rdp_fs_entry* entry = NULL;
+     int fd;
+     int file_id;
+     guac_rdp_fs_file* file;
+@@ -230,6 +625,10 @@ int guac_rdp_fs_open(guac_rdp_fs* fs, const char* path,
+             __func__, path, access, file_attributes,
+             create_disposition, create_options);
+ 
++    /* Without storage of its own, a session has no drive */
++    if (fs->storage.folder_fd < 0)
++        return GUAC_RDP_FS_EACCES;
++
+     /* If no files available, return too many open */
+     if (fs->open_files >= GUAC_RDP_FS_MAX_FILES) {
+         guac_client_log(fs->client, GUAC_LOG_DEBUG,
+@@ -283,6 +682,11 @@ int guac_rdp_fs_open(guac_rdp_fs* fs, const char* path,
+             "%s: Translated path \"%s\" to \"%s\".",
+             __func__, normalized_path, real_path);
+ 
++    int exists = lstat(real_path, &existing) == 0;
++
++    /* A print filter process must not keep files of the drive open */
++    flags |= O_CLOEXEC;
++
+     switch (create_disposition) {
+ 
+         /* Create if not exist, fail otherwise */
+@@ -312,7 +716,10 @@ int guac_rdp_fs_open(guac_rdp_fs* fs, const char* path,
+ 
+         /* Supersede (replace) if exists, otherwise create */
+         case FILE_SUPERSEDE:
+-            unlink(real_path);
++            if (exists && unlink(real_path) == 0) {
++                guac_rdp_fs_deleted(fs, existing.st_ino);
++                exists = 0;
++            }
+             flags |= O_CREAT | O_TRUNC;
+             break;
+ 
+@@ -322,6 +729,21 @@ int guac_rdp_fs_open(guac_rdp_fs* fs, const char* path,
+ 
+     }
+ 
++    /* Refuse a new file or folder which does not fit any more */
++    if ((flags & O_CREAT) && !exists) {
++
++        if (fs->entries_used == GUAC_RDP_STORAGE_ENTRIES
++                && guac_rdp_fs_find_entry(fs, 0) == NULL)
++            return GUAC_RDP_FS_ENOSPC;
++
++        int refused = guac_rdp_storage_reserve(&fs->storage,
++                fs->used + GUAC_RDP_STORAGE_ENTRY_COST,
++                GUAC_RDP_STORAGE_SESSION);
++        if (refused)
++            return refused;
++
++    }
++
+     /* Create directory first, if necessary */
+     if ((create_options & FILE_DIRECTORY_FILE) && (flags & O_CREAT)) {
+ 
+@@ -335,6 +757,10 @@ int guac_rdp_fs_open(guac_rdp_fs* fs, const char* path,
+             }
+         }
+ 
++        /* Count the new directory, even if it cannot be opened below */
++        else if (lstat(real_path, &existing) == 0)
++            guac_rdp_fs_add_entry(fs, existing.st_ino);
++
+         /* Unset O_CREAT and O_EXCL as directory must exist before open() */
+         flags &= ~(O_CREAT | O_EXCL);
+ 
+@@ -360,6 +786,18 @@ int guac_rdp_fs_open(guac_rdp_fs* fs, const char* path,
+         return guac_rdp_fs_get_errorcode(errno);
+     }
+ 
++    /* Count everything except the root of the drive */
++    if (strcmp(normalized_path, "\\") != 0) {
++        if (fstat(fd, &file_stat)
++                || ((entry = guac_rdp_fs_find_entry(fs, file_stat.st_ino)) == NULL
++                    && (entry = guac_rdp_fs_add_entry(fs, file_stat.st_ino)) == NULL)) {
++            close(fd);
++            return GUAC_RDP_FS_ENOSPC;
++        }
++        entry->handles++;
++        guac_rdp_fs_update_entry(fs, entry, &file_stat);
++    }
++
+     /* Get file ID, init file */
+     file_id = guac_pool_next_int_below_or_die(fs->file_id_pool, GUAC_RDP_FS_MAX_FILES);
+     file = &(fs->files[file_id]);
+@@ -370,6 +808,8 @@ int guac_rdp_fs_open(guac_rdp_fs* fs, const char* path,
+     file->absolute_path = guac_strdup(normalized_path);
+     file->real_path = guac_strdup(real_path);
+     file->bytes_written = 0;
++    file->incomplete = 0;
++    file->entry = entry;
+ 
+     guac_client_log(fs->client, GUAC_LOG_DEBUG,
+             "%s: Opened \"%s\" as file_id=%i",
+@@ -410,7 +850,7 @@ int guac_rdp_fs_open(guac_rdp_fs* fs, const char* path,
+ 
+ }
+ 
+-int guac_rdp_fs_read(guac_rdp_fs* fs, int file_id, uint64_t offset,
++static int guac_rdp_fs_read_locked(guac_rdp_fs* fs, int file_id, uint64_t offset,
+         void* buffer, int length) {
+ 
+     int bytes_read;
+@@ -434,10 +874,11 @@ int guac_rdp_fs_read(guac_rdp_fs* fs, int file_id, uint64_t offset,
+ 
+ }
+ 
+-int guac_rdp_fs_write(guac_rdp_fs* fs, int file_id, uint64_t offset,
++static int guac_rdp_fs_write_locked(guac_rdp_fs* fs, int file_id, uint64_t offset,
+         void* buffer, int length) {
+ 
+     int bytes_written;
++    struct stat file_stat;
+ 
+     guac_rdp_fs_file* file = guac_rdp_fs_get_file(fs, file_id);
+     if (file == NULL) {
+@@ -446,22 +887,44 @@ int guac_rdp_fs_write(guac_rdp_fs* fs, int file_id, uint64_t offset,
+         return GUAC_RDP_FS_EINVAL;
+     }
+ 
++    if (length < 0 || offset > INT64_MAX - INT_MAX - 4096)
++        return GUAC_RDP_FS_EINVAL;
++
++    /* Refuse data for which there may be no room */
++    uint64_t blocks = (offset + length + 4095) / 4096 - offset / 4096;
++    int refused = guac_rdp_storage_reserve(&fs->storage,
++            fs->used + blocks * 4096, GUAC_RDP_STORAGE_SESSION);
++    if (refused) {
++        file->incomplete = 1;
++        return refused;
++    }
++
+     /* Attempt write */
+     lseek(file->fd, offset, SEEK_SET);
+     bytes_written = write(file->fd, buffer, length);
++    int error = errno;
++
++    /* Count what was allocated, also if the write failed */
++    if (fstat(file->fd, &file_stat) == 0)
++        guac_rdp_fs_update_entry(fs, file->entry, &file_stat);
+ 
+     /* Translate errno on error */
+-    if (bytes_written < 0)
+-        return guac_rdp_fs_get_errorcode(errno);
++    if (bytes_written < 0) {
++        file->incomplete = 1;
++        return guac_rdp_fs_get_errorcode(error);
++    }
+ 
+     file->bytes_written += bytes_written;
+     return bytes_written;
+ 
+ }
+ 
+-int guac_rdp_fs_rename(guac_rdp_fs* fs, int file_id,
++static int guac_rdp_fs_rename_locked(guac_rdp_fs* fs, int file_id,
+         const char* new_path) {
+ 
++    struct stat source;
++    struct stat target;
++
+     char real_path[GUAC_RDP_FS_MAX_PATH];
+     char normalized_path[GUAC_RDP_FS_MAX_PATH];
+ 
+@@ -487,6 +950,10 @@ int guac_rdp_fs_rename(guac_rdp_fs* fs, int file_id,
+             "%s: Renaming \"%s\" -> \"%s\"",
+             __func__, file->real_path, real_path);
+ 
++    /* A file which already has the new name is replaced */
++    int replaced = lstat(file->real_path, &source) == 0
++        && lstat(real_path, &target) == 0 && source.st_ino != target.st_ino;
++
+     /* Perform rename */
+     if (rename(file->real_path, real_path)) {
+         guac_client_log(fs->client, GUAC_LOG_DEBUG,
+@@ -495,11 +962,16 @@ int guac_rdp_fs_rename(guac_rdp_fs* fs, int file_id,
+         return guac_rdp_fs_get_errorcode(errno);
+     }
+ 
++    if (replaced)
++        guac_rdp_fs_deleted(fs, target.st_ino);
++
+     return 0;
+ 
+ }
+ 
+-int guac_rdp_fs_delete(guac_rdp_fs* fs, int file_id) {
++static int guac_rdp_fs_delete_locked(guac_rdp_fs* fs, int file_id) {
++
++    struct stat target;
+ 
+     /* Get file */
+     guac_rdp_fs_file* file = guac_rdp_fs_get_file(fs, file_id);
+@@ -509,6 +981,8 @@ int guac_rdp_fs_delete(guac_rdp_fs* fs, int file_id) {
+         return GUAC_RDP_FS_EINVAL;
+     }
+ 
++    int exists = lstat(file->real_path, &target) == 0;
++
+     /* If directory, attempt removal */
+     if (file->attributes & FILE_ATTRIBUTE_DIRECTORY) {
+         if (rmdir(file->real_path)) {
+@@ -525,11 +999,16 @@ int guac_rdp_fs_delete(guac_rdp_fs* fs, int file_id) {
+         return guac_rdp_fs_get_errorcode(errno);
+     }
+ 
++    if (exists)
++        guac_rdp_fs_deleted(fs, target.st_ino);
++
+     return 0;
+ 
+ }
+ 
+-int guac_rdp_fs_truncate(guac_rdp_fs* fs, int file_id, int length) {
++static int guac_rdp_fs_truncate_locked(guac_rdp_fs* fs, int file_id, int length) {
++
++    struct stat file_stat;
+ 
+     /* Get file */
+     guac_rdp_fs_file* file = guac_rdp_fs_get_file(fs, file_id);
+@@ -547,11 +1026,16 @@ int guac_rdp_fs_truncate(guac_rdp_fs* fs, int file_id, int length) {
+         return guac_rdp_fs_get_errorcode(errno);
+     }
+ 
++    if (fstat(file->fd, &file_stat) == 0)
++        guac_rdp_fs_update_entry(fs, file->entry, &file_stat);
++
+     return 0;
+ 
+ }
+ 
+-void guac_rdp_fs_close(guac_rdp_fs* fs, int file_id) {
++static void guac_rdp_fs_close_locked(guac_rdp_fs* fs, int file_id) {
++
++    struct stat file_stat;
+ 
+     guac_rdp_fs_file* file = guac_rdp_fs_get_file(fs, file_id);
+     if (file == NULL) {
+@@ -567,12 +1051,21 @@ void guac_rdp_fs_close(guac_rdp_fs* fs, int file_id) {
+             "%s: Closed \"%s\" (file_id=%i)",
+             __func__, file->absolute_path, file_id);
+ 
+-    /* Close directory, if open */
++    int measured = fstat(file->fd, &file_stat) == 0;
++
++    /* Close directory, if open, which also closes its file descriptor */
+     if (file->dir != NULL)
+         closedir(file->dir);
+ 
+     /* Close file */
+-    close(file->fd);
++    else
++        close(file->fd);
++
++    file->fd = -1;
++    if (file->entry != NULL) {
++        file->entry->handles--;
++        guac_rdp_fs_update_entry(fs, file->entry, measured ? &file_stat : NULL);
++    }
+ 
+     /* Free name */
+     guac_mem_free(file->absolute_path);
+@@ -591,11 +1084,10 @@ const char* guac_rdp_fs_read_dir(guac_rdp_fs* fs, int file_id) {
+     struct dirent* result;
+ 
+     /* Only read if file ID is valid */
+-    if (file_id < 0 || file_id >= GUAC_RDP_FS_MAX_FILES)
++    file = guac_rdp_fs_get_file(fs, file_id);
++    if (file == NULL)
+         return NULL;
+ 
+-    file = &(fs->files[file_id]);
+-
+     /* Open directory if not yet open, stop if error */
+     if (file->dir == NULL) {
+         file->dir = fdopendir(file->fd);
+@@ -725,6 +1217,10 @@ guac_rdp_fs_file* guac_rdp_fs_get_file(guac_rdp_fs* fs, int file_id) {
+     if (file_id < 0 || file_id >= GUAC_RDP_FS_MAX_FILES)
+         return NULL;
+ 
++    /* Nothing may use the ID of a closed file */
++    if (fs->files[file_id].fd < 0)
++        return NULL;
++
+     /* Return file at given ID */
+     return &(fs->files[file_id]);
+ 
+@@ -736,19 +1232,85 @@ int guac_rdp_fs_matches(const char* filename, const char* pattern) {
+ 
+ int guac_rdp_fs_get_info(guac_rdp_fs* fs, guac_rdp_fs_info* info) {
+ 
+-    /* Read FS information */
+-    struct statvfs fs_stat;
+-    if (statvfs(fs->drive_path, &fs_stat))
+-        return guac_rdp_fs_get_errorcode(errno);
++    uint64_t others;
++    uint64_t available = 0;
++
++    pthread_mutex_lock(&fs->lock);
++
++    /* The drive is as large as this session's limit. What the other sessions
++     * leave can be less. */
++    if (fs->storage.folder_fd >= 0
++            && !guac_rdp_storage_others(&fs->storage, &others)
++            && others < GUAC_RDP_STORAGE_TOTAL) {
++        available = GUAC_RDP_STORAGE_TOTAL - others;
++        if (available > GUAC_RDP_STORAGE_SESSION)
++            available = GUAC_RDP_STORAGE_SESSION;
++        available = available > fs->used ? available - fs->used : 0;
++    }
++
++    pthread_mutex_unlock(&fs->lock);
+ 
+     /* Assign to structure */
+-    info->blocks_available = fs_stat.f_bfree;
+-    info->blocks_total = fs_stat.f_blocks;
+-    info->block_size = fs_stat.f_bsize;
++    info->blocks_available = available / 4096;
++    info->blocks_total = GUAC_RDP_STORAGE_SESSION / 4096;
++    info->block_size = 4096;
+     return 0;
+ 
+ }
+ 
++int guac_rdp_fs_open(guac_rdp_fs* fs, const char* path,
++        int access, int file_attributes, int create_disposition,
++        int create_options) {
++    pthread_mutex_lock(&fs->lock);
++    int result = guac_rdp_fs_open_locked(fs, path, access, file_attributes,
++            create_disposition, create_options);
++    pthread_mutex_unlock(&fs->lock);
++    return result;
++}
++
++int guac_rdp_fs_read(guac_rdp_fs* fs, int file_id, uint64_t offset,
++        void* buffer, int length) {
++    pthread_mutex_lock(&fs->lock);
++    int result = guac_rdp_fs_read_locked(fs, file_id, offset, buffer, length);
++    pthread_mutex_unlock(&fs->lock);
++    return result;
++}
++
++int guac_rdp_fs_write(guac_rdp_fs* fs, int file_id, uint64_t offset,
++        void* buffer, int length) {
++    pthread_mutex_lock(&fs->lock);
++    int result = guac_rdp_fs_write_locked(fs, file_id, offset, buffer, length);
++    pthread_mutex_unlock(&fs->lock);
++    return result;
++}
++
++int guac_rdp_fs_rename(guac_rdp_fs* fs, int file_id, const char* new_path) {
++    pthread_mutex_lock(&fs->lock);
++    int result = guac_rdp_fs_rename_locked(fs, file_id, new_path);
++    pthread_mutex_unlock(&fs->lock);
++    return result;
++}
++
++int guac_rdp_fs_delete(guac_rdp_fs* fs, int file_id) {
++    pthread_mutex_lock(&fs->lock);
++    int result = guac_rdp_fs_delete_locked(fs, file_id);
++    pthread_mutex_unlock(&fs->lock);
++    return result;
++}
++
++int guac_rdp_fs_truncate(guac_rdp_fs* fs, int file_id, int length) {
++    pthread_mutex_lock(&fs->lock);
++    int result = guac_rdp_fs_truncate_locked(fs, file_id, length);
++    pthread_mutex_unlock(&fs->lock);
++    return result;
++}
++
++void guac_rdp_fs_close(guac_rdp_fs* fs, int file_id) {
++    pthread_mutex_lock(&fs->lock);
++    guac_rdp_fs_close_locked(fs, file_id);
++    pthread_mutex_unlock(&fs->lock);
++}
++
+ int guac_rdp_fs_append_filename(char* fullpath, const char* path,
+         const char* filename) {
+ 
+--- a/src/protocols/rdp/fs.h
++++ b/src/protocols/rdp/fs.h
+@@ -37,7 +37,79 @@
+ #include <guacamole/user.h>
+ 
+ #include <dirent.h>
++#include <pthread.h>
+ #include <stdint.h>
++#include <sys/types.h>
++
++/*
++ * HyperWatch storage limits. Everything that a session stores in the gateway
++ * is in its own folder below one common root. That folder records how much
++ * of the common total it has reserved, so the reservation disappears together
++ * with the data, also after a crash. Nothing outside this file raises these
++ * limits. They are only smaller in the test program.
++ */
++
++/**
++ * The folder which holds the folders of all sessions.
++ */
++#ifndef GUAC_RDP_STORAGE_ROOT
++#define GUAC_RDP_STORAGE_ROOT "/var/lib/hyperwatch-gateway/transfer"
++#endif
++
++/**
++ * The most that all sessions and print jobs may store together, in bytes.
++ */
++#ifndef GUAC_RDP_STORAGE_TOTAL
++#define GUAC_RDP_STORAGE_TOTAL (UINT64_C(4096) << 20)
++#endif
++
++/**
++ * The most that one session may store in its drive, in bytes.
++ */
++#ifndef GUAC_RDP_STORAGE_SESSION
++#define GUAC_RDP_STORAGE_SESSION (UINT64_C(1024) << 20)
++#endif
++
++/**
++ * The most that the conversion of one print job may store, in bytes. A write
++ * which would need more is not carried out.
++ */
++#ifndef GUAC_RDP_STORAGE_PRINT_JOB
++#define GUAC_RDP_STORAGE_PRINT_JOB (UINT64_C(256) << 20)
++#endif
++
++/**
++ * The storage which is reserved for a print job, in bytes. The difference to
++ * GUAC_RDP_STORAGE_PRINT_JOB is for the blocks in which the file system keeps
++ * track of the files. A job never gets more than this for both together.
++ */
++#ifndef GUAC_RDP_STORAGE_PRINT_RESERVED
++#define GUAC_RDP_STORAGE_PRINT_RESERVED (UINT64_C(257) << 20)
++#endif
++
++/**
++ * The steps in which a session reserves its part of the total, in bytes.
++ */
++#ifndef GUAC_RDP_STORAGE_STEP
++#define GUAC_RDP_STORAGE_STEP (UINT64_C(16) << 20)
++#endif
++
++/**
++ * The most files and folders that one session may have in its drive.
++ */
++#ifndef GUAC_RDP_STORAGE_ENTRIES
++#define GUAC_RDP_STORAGE_ENTRIES 10000
++#endif
++
++/**
++ * What each file or folder counts in addition to its content, in bytes.
++ */
++#define GUAC_RDP_STORAGE_ENTRY_COST 4096
++
++/**
++ * The extended attribute which holds the reservation of a folder.
++ */
++#define GUAC_RDP_STORAGE_ATTRIBUTE "user.hyperwatch.reserved"
+ 
+ /**
+  * The maximum number of file IDs to provide.
+@@ -108,12 +180,68 @@
+  */
+ #define GUAC_RDP_FS_ENOTSUP -10
+ 
++/**
++ * Error code returned when all sessions together have no storage left.
++ */
++#define GUAC_RDP_FS_ESHARED -20
++
+ /**
+  * Converts a UNIX timestamp (seconds since Jan 1, 1970 UTC) to Windows
+  * timestamp (100 nanosecond intervals since Jan 1, 1601 UTC).
+  */
+ #define WINDOWS_TIME(t) ((t + ((uint64_t) 11644473600)) * 10000000)
+ 
++/**
++ * A folder below the common root, held by this process for as long as it is
++ * open. The gateway's supervisor removes folders which nobody holds.
++ */
++typedef struct guac_rdp_storage {
++
++    /**
++     * The common root, or -1 if this storage is not open.
++     */
++    int root_fd;
++
++    /**
++     * The folder itself, which carries the lock, or -1 if not open.
++     */
++    int folder_fd;
++
++    /**
++     * The number of bytes currently reserved.
++     */
++    uint64_t reserved;
++
++} guac_rdp_storage;
++
++/**
++ * A file or folder within the drive, and what it counts.
++ */
++typedef struct guac_rdp_fs_entry {
++
++    /**
++     * The inode, or 0 if this entry is unused.
++     */
++    ino_t inode;
++
++    /**
++     * The bytes allocated for its content.
++     */
++    uint64_t bytes;
++
++    /**
++     * The number of open file IDs. A deleted file keeps its space until the
++     * last one is closed.
++     */
++    int handles;
++
++    /**
++     * Non-zero until the file or folder is deleted.
++     */
++    int linked;
++
++} guac_rdp_fs_entry;
++
+ /**
+  * An arbitrary file on the virtual filesystem of the Guacamole drive.
+  */
+@@ -180,6 +308,16 @@ typedef struct guac_rdp_fs_file {
+      */
+     uint64_t bytes_written;
+ 
++    /**
++     * Non-zero if data was refused, so that the file is incomplete.
++     */
++    int incomplete;
++
++    /**
++     * What this file counts, or NULL for the root of the drive.
++     */
++    guac_rdp_fs_entry* entry;
++
+ } guac_rdp_fs_file;
+ 
+ /**
+@@ -222,6 +360,32 @@ typedef struct guac_rdp_fs {
+      */
+     int disable_upload;
+ 
++    /**
++     * Protects all file IDs and everything counted below. The guest and the
++     * browser use the drive from different threads.
++     */
++    pthread_mutex_t lock;
++
++    /**
++     * The folder of this session. Not open if the drive cannot be used.
++     */
++    guac_rdp_storage storage;
++
++    /**
++     * Every file and folder within the drive.
++     */
++    guac_rdp_fs_entry* entries;
++
++    /**
++     * The number of entries which were ever used.
++     */
++    int entries_used;
++
++    /**
++     * What all entries count together, in bytes.
++     */
++    uint64_t used;
++
+ } guac_rdp_fs;
+ 
+ /**
+@@ -246,6 +410,51 @@ typedef struct guac_rdp_fs_info {
+ 
+ } guac_rdp_fs_info;
+ 
++/**
++ * Creates the given folder and holds it for this process.
++ *
++ * @param storage
++ *     The storage to initialize.
++ *
++ * @param path
++ *     The absolute path of the folder. It must be empty if it exists.
++ *
++ * @return
++ *     Zero if successful, otherwise an errno value. The storage is not open
++ *     in that case.
++ */
++int guac_rdp_storage_open(guac_rdp_storage* storage, const char* path);
++
++/**
++ * Makes sure that at least the given number of bytes is reserved in total for
++ * the given storage.
++ *
++ * @param storage
++ *     The storage, which must be open.
++ *
++ * @param bytes
++ *     The number of bytes needed, including those which are already in use.
++ *
++ * @param limit
++ *     The most that this storage may ever use.
++ *
++ * @return
++ *     Zero if successful, GUAC_RDP_FS_ENOSPC if the limit of this storage is
++ *     reached, or GUAC_RDP_FS_ESHARED if the total of all sessions is reached
++ *     or cannot be determined.
++ */
++int guac_rdp_storage_reserve(guac_rdp_storage* storage, uint64_t bytes,
++        uint64_t limit);
++
++/**
++ * Releases the given storage. Its folder stays until the gateway's supervisor
++ * removes it, and counts until then.
++ *
++ * @param storage
++ *     The storage to release.
++ */
++void guac_rdp_storage_close(guac_rdp_storage* storage);
++
+ /**
+  * Allocates a new filesystem given a root path. This filesystem will behave
+  * as if it were a network drive.
+--- a/src/protocols/rdp/print-job.c
++++ b/src/protocols/rdp/print-job.c
+@@ -17,6 +17,9 @@
+  * under the License.
+  */
+ 
++#include "config.h"
++
++#include "fs.h"
+ #include "print-job.h"
+ #include "rdp.h"
+ 
+@@ -27,11 +30,29 @@
+ #include <guacamole/stream.h>
+ #include <guacamole/user.h>
+ 
++#include <dirent.h>
+ #include <errno.h>
++#include <fcntl.h>
++#include <linux/audit.h>
++#include <linux/filter.h>
++#include <linux/seccomp.h>
++#include <poll.h>
+ #include <pthread.h>
+ #include <signal.h>
++#include <stddef.h>
++#include <stdint.h>
++#include <stdio.h>
+ #include <stdlib.h>
+ #include <string.h>
++#include <sys/ioctl.h>
++#include <sys/mman.h>
++#include <sys/prctl.h>
++#include <sys/resource.h>
++#include <sys/socket.h>
++#include <sys/stat.h>
++#include <sys/syscall.h>
++#include <sys/wait.h>
++#include <time.h>
+ #include <unistd.h>
+ 
+ /**
+@@ -54,6 +75,840 @@ char* const guac_rdp_pdf_filter_command[] = {
+     NULL
+ };
+ 
++/**
++ * The most deleted files of a print filter process which are told apart. It
++ * only ever has a few of them. Any further one counts each time it is found.
++ */
++#define GUAC_RDP_PRINT_JOB_DELETED_FILES 64
++
++/**
++ * The size of a block of the file system, in bytes.
++ */
++#define GUAC_RDP_PRINT_JOB_BLOCK UINT64_C(4096)
++
++/**
++ * The space by which the folder of a print job grows at most for one more file,
++ * in bytes.
++ */
++#define GUAC_RDP_PRINT_JOB_FOLDER_GROWTH (3 * GUAC_RDP_PRINT_JOB_BLOCK)
++
++/**
++ * What the system call filter of a print filter process does with one system
++ * call.
++ */
++#define GUAC_RDP_PRINT_JOB_CALL(name, action) \
++    BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, __NR_##name, 0, 1), \
++    BPF_STMT(BPF_RET | BPF_K, action)
++
++/**
++ * Lets the kernel stop a system call before it does anything, and ask the
++ * storage thread of the print job about it.
++ */
++#define GUAC_RDP_PRINT_JOB_ASK SECCOMP_RET_USER_NOTIF
++
++/**
++ * Lets the kernel refuse a system call with the given error.
++ */
++#define GUAC_RDP_PRINT_JOB_REFUSE(error) (SECCOMP_RET_ERRNO | (error))
++
++/**
++ * Loads the lower half of the given argument of the system call.
++ */
++#define GUAC_RDP_PRINT_JOB_ARGUMENT(index) \
++    BPF_STMT(BPF_LD | BPF_W | BPF_ABS, \
++            offsetof(struct seccomp_data, args) + 8 * (index))
++
++/**
++ * The system call filter of a print filter process. The process may only store
++ * something by writing to a file, and each write waits until the storage
++ * thread has allowed it. Everything else which could take up space on the disk,
++ * or keep a deleted file without a file descriptor, is refused. The process has
++ * no use for any of it. As it can start neither threads nor other processes,
++ * nothing changes while it waits.
++ */
++static struct sock_filter guac_rdp_print_job_filter[] = {
++
++    /* Only the system calls of x86-64 are known here */
++    BPF_STMT(BPF_LD | BPF_W | BPF_ABS, offsetof(struct seccomp_data, arch)),
++    BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, AUDIT_ARCH_X86_64, 1, 0),
++    BPF_STMT(BPF_RET | BPF_K, SECCOMP_RET_KILL_PROCESS),
++    BPF_STMT(BPF_LD | BPF_W | BPF_ABS, offsetof(struct seccomp_data, nr)),
++
++    /* Neither those which are newer than this list, nor those of the x32 ABI */
++    BPF_JUMP(BPF_JMP | BPF_JGT | BPF_K, __NR_cachestat, 0, 1),
++    BPF_STMT(BPF_RET | BPF_K, GUAC_RDP_PRINT_JOB_REFUSE(ENOSYS)),
++
++    /* Writing */
++    GUAC_RDP_PRINT_JOB_CALL(write, GUAC_RDP_PRINT_JOB_ASK),
++    GUAC_RDP_PRINT_JOB_CALL(pwrite64, GUAC_RDP_PRINT_JOB_ASK),
++    GUAC_RDP_PRINT_JOB_CALL(writev, GUAC_RDP_PRINT_JOB_ASK),
++    GUAC_RDP_PRINT_JOB_CALL(pwritev, GUAC_RDP_PRINT_JOB_ASK),
++    GUAC_RDP_PRINT_JOB_CALL(pwritev2, GUAC_RDP_PRINT_JOB_ASK),
++
++    /* The storage thread only allows the start of the filter program */
++    GUAC_RDP_PRINT_JOB_CALL(execve, GUAC_RDP_PRINT_JOB_ASK),
++    GUAC_RDP_PRINT_JOB_CALL(execveat, GUAC_RDP_PRINT_JOB_REFUSE(EPERM)),
++
++    /* A file may become smaller, but not larger without a write */
++    GUAC_RDP_PRINT_JOB_CALL(ftruncate, GUAC_RDP_PRINT_JOB_ASK),
++    GUAC_RDP_PRINT_JOB_CALL(truncate, GUAC_RDP_PRINT_JOB_REFUSE(EPERM)),
++
++    /* Whoever chooses the order in which a file gets to the disk can make its
++     * list of blocks longer */
++    GUAC_RDP_PRINT_JOB_CALL(sync_file_range, GUAC_RDP_PRINT_JOB_REFUSE(EPERM)),
++    GUAC_RDP_PRINT_JOB_CALL(fadvise64, GUAC_RDP_PRINT_JOB_REFUSE(EPERM)),
++
++    /* Other ways to allocate space for a file */
++    GUAC_RDP_PRINT_JOB_CALL(fallocate, GUAC_RDP_PRINT_JOB_REFUSE(EOPNOTSUPP)),
++    GUAC_RDP_PRINT_JOB_CALL(copy_file_range, GUAC_RDP_PRINT_JOB_REFUSE(EINVAL)),
++    GUAC_RDP_PRINT_JOB_CALL(sendfile, GUAC_RDP_PRINT_JOB_REFUSE(EINVAL)),
++    GUAC_RDP_PRINT_JOB_CALL(splice, GUAC_RDP_PRINT_JOB_REFUSE(EINVAL)),
++    GUAC_RDP_PRINT_JOB_CALL(io_setup, GUAC_RDP_PRINT_JOB_REFUSE(ENOSYS)),
++    GUAC_RDP_PRINT_JOB_CALL(io_uring_setup, GUAC_RDP_PRINT_JOB_REFUSE(ENOSYS)),
++    GUAC_RDP_PRINT_JOB_CALL(setxattr, GUAC_RDP_PRINT_JOB_REFUSE(EPERM)),
++    GUAC_RDP_PRINT_JOB_CALL(lsetxattr, GUAC_RDP_PRINT_JOB_REFUSE(EPERM)),
++    GUAC_RDP_PRINT_JOB_CALL(fsetxattr, GUAC_RDP_PRINT_JOB_REFUSE(EPERM)),
++
++    /* The reservation of the print job and the locks which protect it */
++    GUAC_RDP_PRINT_JOB_CALL(removexattr, GUAC_RDP_PRINT_JOB_REFUSE(EPERM)),
++    GUAC_RDP_PRINT_JOB_CALL(lremovexattr, GUAC_RDP_PRINT_JOB_REFUSE(EPERM)),
++    GUAC_RDP_PRINT_JOB_CALL(fremovexattr, GUAC_RDP_PRINT_JOB_REFUSE(EPERM)),
++    GUAC_RDP_PRINT_JOB_CALL(chmod, GUAC_RDP_PRINT_JOB_REFUSE(EPERM)),
++    GUAC_RDP_PRINT_JOB_CALL(fchmod, GUAC_RDP_PRINT_JOB_REFUSE(EPERM)),
++    GUAC_RDP_PRINT_JOB_CALL(fchmodat, GUAC_RDP_PRINT_JOB_REFUSE(EPERM)),
++    GUAC_RDP_PRINT_JOB_CALL(flock, GUAC_RDP_PRINT_JOB_REFUSE(EPERM)),
++
++    /* Files which are not directly in the folder of the print job */
++    GUAC_RDP_PRINT_JOB_CALL(rename, GUAC_RDP_PRINT_JOB_REFUSE(EPERM)),
++    GUAC_RDP_PRINT_JOB_CALL(renameat, GUAC_RDP_PRINT_JOB_REFUSE(EPERM)),
++    GUAC_RDP_PRINT_JOB_CALL(renameat2, GUAC_RDP_PRINT_JOB_REFUSE(EPERM)),
++    GUAC_RDP_PRINT_JOB_CALL(link, GUAC_RDP_PRINT_JOB_REFUSE(EPERM)),
++    GUAC_RDP_PRINT_JOB_CALL(linkat, GUAC_RDP_PRINT_JOB_REFUSE(EPERM)),
++    GUAC_RDP_PRINT_JOB_CALL(symlink, GUAC_RDP_PRINT_JOB_REFUSE(EPERM)),
++    GUAC_RDP_PRINT_JOB_CALL(symlinkat, GUAC_RDP_PRINT_JOB_REFUSE(EPERM)),
++    GUAC_RDP_PRINT_JOB_CALL(mkdir, GUAC_RDP_PRINT_JOB_REFUSE(EPERM)),
++    GUAC_RDP_PRINT_JOB_CALL(mkdirat, GUAC_RDP_PRINT_JOB_REFUSE(EPERM)),
++    GUAC_RDP_PRINT_JOB_CALL(mknod, GUAC_RDP_PRINT_JOB_REFUSE(EPERM)),
++    GUAC_RDP_PRINT_JOB_CALL(mknodat, GUAC_RDP_PRINT_JOB_REFUSE(EPERM)),
++    GUAC_RDP_PRINT_JOB_CALL(unshare, GUAC_RDP_PRINT_JOB_REFUSE(EPERM)),
++    GUAC_RDP_PRINT_JOB_CALL(setns, GUAC_RDP_PRINT_JOB_REFUSE(EPERM)),
++
++    /* Whoever else could write, or keep a file which was deleted and closed */
++    GUAC_RDP_PRINT_JOB_CALL(fork, GUAC_RDP_PRINT_JOB_REFUSE(EPERM)),
++    GUAC_RDP_PRINT_JOB_CALL(vfork, GUAC_RDP_PRINT_JOB_REFUSE(EPERM)),
++    GUAC_RDP_PRINT_JOB_CALL(clone, GUAC_RDP_PRINT_JOB_REFUSE(EPERM)),
++    GUAC_RDP_PRINT_JOB_CALL(clone3, GUAC_RDP_PRINT_JOB_REFUSE(ENOSYS)),
++    GUAC_RDP_PRINT_JOB_CALL(socket, GUAC_RDP_PRINT_JOB_REFUSE(EPERM)),
++    GUAC_RDP_PRINT_JOB_CALL(socketpair, GUAC_RDP_PRINT_JOB_REFUSE(EPERM)),
++
++    /* New files, whose number is limited. The flags of openat2() cannot be
++     * seen here. */
++    GUAC_RDP_PRINT_JOB_CALL(creat, GUAC_RDP_PRINT_JOB_ASK),
++    GUAC_RDP_PRINT_JOB_CALL(openat2, GUAC_RDP_PRINT_JOB_REFUSE(ENOSYS)),
++    BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, __NR_openat, 0, 2),
++    GUAC_RDP_PRINT_JOB_ARGUMENT(2),
++    BPF_STMT(BPF_JMP | BPF_JA, 2),
++    BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, __NR_open, 0, 4),
++    GUAC_RDP_PRINT_JOB_ARGUMENT(1),
++    BPF_JUMP(BPF_JMP | BPF_JSET | BPF_K,
++            O_CREAT | (O_TMPFILE & ~O_DIRECTORY), 0, 1),
++    BPF_STMT(BPF_RET | BPF_K, GUAC_RDP_PRINT_JOB_ASK),
++    BPF_STMT(BPF_RET | BPF_K, SECCOMP_RET_ALLOW),
++
++    /* A shared mapping of a file can be written to without a system call. Any
++     * mapping keeps its file, so the storage thread looks which one it is. */
++    BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, __NR_mmap, 0, 6),
++    GUAC_RDP_PRINT_JOB_ARGUMENT(3),
++    BPF_JUMP(BPF_JMP | BPF_JSET | BPF_K, MAP_ANONYMOUS, 0, 1),
++    BPF_STMT(BPF_RET | BPF_K, SECCOMP_RET_ALLOW),
++    BPF_JUMP(BPF_JMP | BPF_JSET | BPF_K, MAP_SHARED, 0, 1),
++    BPF_STMT(BPF_RET | BPF_K, GUAC_RDP_PRINT_JOB_REFUSE(EACCES)),
++    BPF_STMT(BPF_RET | BPF_K, GUAC_RDP_PRINT_JOB_ASK),
++
++    /* Some requests to a file system allocate space. Only the question whether
++     * a file is a terminal is needed. */
++    BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, __NR_ioctl, 0, 3),
++    GUAC_RDP_PRINT_JOB_ARGUMENT(1),
++    BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, TCGETS, 1, 0),
++    BPF_STMT(BPF_RET | BPF_K, GUAC_RDP_PRINT_JOB_REFUSE(ENOTTY)),
++
++    BPF_STMT(BPF_RET | BPF_K, SECCOMP_RET_ALLOW)
++
++};
++
++/**
++ * What the storage thread decided about a system call.
++ */
++typedef enum guac_rdp_print_job_answer {
++
++    /**
++     * The kernel carries out the system call.
++     */
++    GUAC_RDP_PRINT_JOB_ALLOWED,
++
++    /**
++     * The system call fails with EACCES, and the process goes on.
++     */
++    GUAC_RDP_PRINT_JOB_DENIED,
++
++    /**
++     * The print job would store more than it may.
++     */
++    GUAC_RDP_PRINT_JOB_FULL,
++
++    /**
++     * It cannot be determined what the print job stores.
++     */
++    GUAC_RDP_PRINT_JOB_UNKNOWN
++
++} guac_rdp_print_job_answer;
++
++/**
++ * Sends an empty file with the given mimetype, which is how the browser learns
++ * that a print job failed.
++ *
++ * @param user
++ *     The user who printed.
++ *
++ * @param mimetype
++ *     GUAC_RDP_PRINT_JOB_TOO_LARGE or GUAC_RDP_PRINT_JOB_REFUSED.
++ *
++ * @param filename
++ *     The filename of the print job.
++ */
++static void guac_rdp_print_job_notify(guac_user* user, const char* mimetype,
++        const char* filename) {
++
++    guac_stream* stream = guac_user_alloc_stream(user);
++    if (stream == NULL)
++        return;
++
++    guac_protocol_send_file(user->socket, stream, mimetype, filename);
++    guac_protocol_send_end(user->socket, stream);
++    guac_socket_flush(user->socket);
++    guac_user_free_stream(user, stream);
++
++}
++
++/**
++ * Returns how many bytes on the disk the content of a file needs. No file of a
++ * print filter process ever has a hole, so this only depends on its size.
++ *
++ * @param size
++ *     The size of the file.
++ *
++ * @return
++ *     The size of all blocks with content.
++ */
++static uint64_t guac_rdp_print_job_content(uint64_t size) {
++    return (size + GUAC_RDP_PRINT_JOB_BLOCK - 1)
++        / GUAC_RDP_PRINT_JOB_BLOCK * GUAC_RDP_PRINT_JOB_BLOCK;
++}
++
++/**
++ * Returns how many bytes on the disk a file needs at most, together with the
++ * lists of its blocks. A list block of ext4 has 340 entries, each for blocks
++ * which are next to each other. The first four entries fit next to the
++ * attributes of the file. If there are more, those four can refer to list
++ * blocks instead, and if that is not enough, to blocks which refer to those.
++ * Many of these blocks only appear when the content is written to the disk, so
++ * they cannot be measured in time. As the file only grows at its end, each of
++ * them is full before the next one is needed.
++ *
++ * @param size
++ *     The size of the file.
++ *
++ * @return
++ *     The size of all blocks which can belong to the file.
++ */
++static uint64_t guac_rdp_print_job_space(uint64_t size) {
++
++    uint64_t content = guac_rdp_print_job_content(size);
++    uint64_t blocks = content / GUAC_RDP_PRINT_JOB_BLOCK;
++
++    /* The worst case is that no two blocks are next to each other */
++    uint64_t entries = blocks, lists = 0;
++    while (entries > 4) {
++        entries = (entries + 339) / 340;
++        lists += entries;
++    }
++
++    return content + lists * GUAC_RDP_PRINT_JOB_BLOCK;
++
++}
++
++/**
++ * Adds a file to what the print filter process stores.
++ *
++ * @param status
++ *     The attributes of the file.
++ *
++ * @param content
++ *     The sum of the content of all files, which will be updated.
++ *
++ * @param space
++ *     The sum of the space of all files, which will be updated.
++ */
++static void guac_rdp_print_job_add(const struct stat* status,
++        uint64_t* content, uint64_t* space) {
++
++    uint64_t allocated = (uint64_t) status->st_blocks * 512;
++    uint64_t most = guac_rdp_print_job_space(status->st_size);
++
++    *content += guac_rdp_print_job_content(status->st_size);
++    *space += allocated > most ? allocated : most;
++
++}
++
++/**
++ * Returns whether the print filter process of the given job already runs its
++ * own program, and no longer the one of this process.
++ *
++ * @param job
++ *     The print job of the process.
++ *
++ * @return
++ *     Non-zero if the process runs its own program or has ended, zero
++ *     otherwise.
++ */
++static int guac_rdp_print_job_started(guac_rdp_print_job* job) {
++
++    char path[64];
++    struct stat own, program;
++
++    snprintf(path, sizeof(path), "/proc/%i/exe", (int) job->filter_pid);
++    return stat("/proc/self/exe", &own) || stat(path, &program)
++        || own.st_dev != program.st_dev || own.st_ino != program.st_ino;
++
++}
++
++/**
++ * Determines what the print filter process of the given job may still store.
++ * The process must not write anything meanwhile, which is the case while it
++ * waits for the storage thread.
++ *
++ * @param job
++ *     The print job to measure.
++ *
++ * @return
++ *     Zero on success, non-zero if this cannot be determined.
++ */
++static int guac_rdp_print_job_measure(guac_rdp_print_job* job) {
++
++    uint64_t content = 0, space = 0;
++    int count = 0;
++    struct dirent* item;
++    struct stat folder, status;
++    ino_t deleted[GUAC_RDP_PRINT_JOB_DELETED_FILES];
++    int known = 0;
++
++    /* Files which have a name */
++    int fd = openat(job->storage.folder_fd, ".",
++            O_RDONLY | O_DIRECTORY | O_CLOEXEC);
++    DIR* files = fd < 0 ? NULL : fdopendir(fd);
++    if (files == NULL || fstat(fd, &folder)) {
++        if (files != NULL)
++            closedir(files);
++        else if (fd >= 0)
++            close(fd);
++        return 1;
++    }
++
++    while ((item = readdir(files)) != NULL) {
++        if (fstatat(fd, item->d_name, &status, AT_SYMLINK_NOFOLLOW) == 0
++                && S_ISREG(status.st_mode)) {
++            guac_rdp_print_job_add(&status, &content, &space);
++            count++;
++        }
++    }
++
++    closedir(files);
++
++    /* The folder itself grows with the number and length of the names */
++    space += folder.st_size;
++
++    /* Files which were deleted, but are still open. Until the process runs its
++     * own program, it only has what belongs to this process. */
++    if (guac_rdp_print_job_started(job)) {
++
++        char path[64];
++        snprintf(path, sizeof(path), "/proc/%i/fd", (int) job->filter_pid);
++        files = opendir(path);
++        if (files == NULL)
++            return 1;
++
++        while ((item = readdir(files)) != NULL) {
++
++            if (fstatat(dirfd(files), item->d_name, &status, 0)
++                    || !S_ISREG(status.st_mode) || status.st_nlink != 0
++                    || status.st_dev != folder.st_dev)
++                continue;
++
++            int i = 0;
++            while (i < known && deleted[i] != status.st_ino)
++                i++;
++
++            if (i == known) {
++                if (known < GUAC_RDP_PRINT_JOB_DELETED_FILES)
++                    deleted[known++] = status.st_ino;
++                guac_rdp_print_job_add(&status, &content, &space);
++                count++;
++            }
++
++        }
++
++        closedir(files);
++
++    }
++
++    job->bytes_left = content < GUAC_RDP_STORAGE_PRINT_JOB
++        ? GUAC_RDP_STORAGE_PRINT_JOB - content : 0;
++    job->space_left = space < GUAC_RDP_STORAGE_PRINT_RESERVED
++        ? GUAC_RDP_STORAGE_PRINT_RESERVED - space : 0;
++    job->files_left = count < GUAC_RDP_STORAGE_ENTRIES
++        ? GUAC_RDP_STORAGE_ENTRIES - count : 0;
++
++    return 0;
++
++}
++
++/**
++ * Decides about a system call of the print filter process which writes to a
++ * file descriptor.
++ *
++ * @param job
++ *     The print job of the process.
++ *
++ * @param call
++ *     The system call, which waits for the decision.
++ *
++ * @param size
++ *     The size of the file.
++ *
++ * @return
++ *     The decision.
++ */
++static guac_rdp_print_job_answer guac_rdp_print_job_check_write(
++        guac_rdp_print_job* job, const struct seccomp_data* call,
++        uint64_t size) {
++
++    char info[256];
++    long long position = -1;
++    unsigned int flags = 0;
++    uint64_t length = call->args[2];
++
++    /* The parts of these are in the memory of the process. It does not use
++     * them for files. */
++    if (call->nr != __NR_write && call->nr != __NR_pwrite64)
++        return GUAC_RDP_PRINT_JOB_DENIED;
++
++    if (length == 0)
++        return GUAC_RDP_PRINT_JOB_ALLOWED;
++
++    if (length > GUAC_RDP_STORAGE_PRINT_JOB)
++        return GUAC_RDP_PRINT_JOB_FULL;
++
++    snprintf(info, sizeof(info), "/proc/%i/fdinfo/%i",
++            (int) job->filter_pid, (int) call->args[0]);
++    int file = open(info, O_RDONLY | O_CLOEXEC);
++    if (file < 0)
++        return GUAC_RDP_PRINT_JOB_UNKNOWN;
++    ssize_t bytes = read(file, info, sizeof(info) - 1);
++    close(file);
++    info[bytes > 0 ? bytes : 0] = 0;
++    if (sscanf(info, "pos: %lli flags: %o", &position, &flags) != 2)
++        return GUAC_RDP_PRINT_JOB_UNKNOWN;
++
++    /* Linux appends for pwrite() as well */
++    if (flags & O_APPEND)
++        position = size;
++    else if (call->nr == __NR_pwrite64)
++        position = call->args[3];
++
++    /* This would leave a hole, which could be filled in any order later */
++    if (position < 0 || (uint64_t) position > size)
++        return GUAC_RDP_PRINT_JOB_DENIED;
++
++    /* What is there already can always be written again */
++    uint64_t end = position + length;
++    if (end <= size)
++        return GUAC_RDP_PRINT_JOB_ALLOWED;
++
++    uint64_t content = guac_rdp_print_job_content(end)
++        - guac_rdp_print_job_content(size);
++    uint64_t space = guac_rdp_print_job_space(end)
++        - guac_rdp_print_job_space(size);
++
++    /* Files may have become smaller or were removed since the last look */
++    if ((content > job->bytes_left || space > job->space_left)
++            && guac_rdp_print_job_measure(job))
++        return GUAC_RDP_PRINT_JOB_UNKNOWN;
++
++    if (content > job->bytes_left || space > job->space_left)
++        return GUAC_RDP_PRINT_JOB_FULL;
++
++    job->bytes_left -= content;
++    job->space_left -= space;
++    return GUAC_RDP_PRINT_JOB_ALLOWED;
++
++}
++
++/**
++ * Decides about a system call of the print filter process.
++ *
++ * @param job
++ *     The print job of the process.
++ *
++ * @param call
++ *     The system call, which waits for the decision.
++ *
++ * @return
++ *     The decision.
++ */
++static guac_rdp_print_job_answer guac_rdp_print_job_check(
++        guac_rdp_print_job* job, const struct seccomp_data* call) {
++
++    char path[64];
++    char target[GUAC_RDP_PRINT_JOB_FILENAME_MAX_LENGTH + 512];
++    struct stat status;
++
++    switch (call->nr) {
++
++        case __NR_execve:
++            return guac_rdp_print_job_started(job)
++                ? GUAC_RDP_PRINT_JOB_DENIED : GUAC_RDP_PRINT_JOB_ALLOWED;
++
++        case __NR_creat:
++        case __NR_open:
++        case __NR_openat:
++            /* The folder may need further blocks for the name */
++            if ((job->files_left == 0
++                    || job->space_left < GUAC_RDP_PRINT_JOB_FOLDER_GROWTH)
++                    && guac_rdp_print_job_measure(job))
++                return GUAC_RDP_PRINT_JOB_UNKNOWN;
++            if (job->files_left == 0
++                    || job->space_left < GUAC_RDP_PRINT_JOB_FOLDER_GROWTH)
++                return GUAC_RDP_PRINT_JOB_FULL;
++            job->files_left--;
++            job->space_left -= GUAC_RDP_PRINT_JOB_FOLDER_GROWTH;
++            return GUAC_RDP_PRINT_JOB_ALLOWED;
++
++    }
++
++    /* What remains is about a file descriptor. Pipes and devices store
++     * nothing. If there is none, the system call fails by itself. */
++    snprintf(path, sizeof(path), "/proc/%i/fd/%i", (int) job->filter_pid,
++            (int) call->args[call->nr == __NR_mmap ? 4 : 0]);
++    if (stat(path, &status) || !S_ISREG(status.st_mode))
++        return GUAC_RDP_PRINT_JOB_ALLOWED;
++
++    /* Whether the file is in the folder of the print job. All others are only
++     * there to be read. */
++    ssize_t length = readlink(path, target, sizeof(target));
++    size_t folder = strlen(job->storage_path);
++    int own = length > (ssize_t) folder && target[folder] == '/'
++        && !memcmp(target, job->storage_path, folder);
++
++    if (call->nr == __NR_mmap)
++        return own ? GUAC_RDP_PRINT_JOB_DENIED : GUAC_RDP_PRINT_JOB_ALLOWED;
++
++    if (own && call->nr == __NR_ftruncate)
++        return call->args[1] <= (uint64_t) status.st_size
++            ? GUAC_RDP_PRINT_JOB_ALLOWED : GUAC_RDP_PRINT_JOB_DENIED;
++
++    return own ? guac_rdp_print_job_check_write(job, call, status.st_size)
++        : GUAC_RDP_PRINT_JOB_DENIED;
++
++}
++
++/**
++ * Stops the print filter process of the given job, and remembers why.
++ *
++ * @param job
++ *     The print job to stop.
++ *
++ * @param reason
++ *     GUAC_RDP_PRINT_JOB_TOO_LARGE or GUAC_RDP_PRINT_JOB_REFUSED.
++ */
++static void guac_rdp_print_job_stop(guac_rdp_print_job* job,
++        const char* reason) {
++
++    pthread_mutex_lock(&job->state_lock);
++    if (job->stopped == NULL)
++        job->stopped = reason;
++    pthread_mutex_unlock(&job->state_lock);
++
++    kill(job->filter_pid, SIGKILL);
++
++}
++
++/**
++ * Thread which decides about the system calls of the print filter process that
++ * could take up storage. It ends together with that process.
++ *
++ * @param data
++ *     A pointer to the guac_rdp_print_job to watch.
++ *
++ * @return
++ *     Always NULL.
++ */
++static void* guac_rdp_print_job_storage_thread(void* data) {
++
++    guac_rdp_print_job* job = (guac_rdp_print_job*) data;
++    struct pollfd calls = { .fd = job->calls_fd, .events = POLLIN };
++
++    /* The kernel may know more fields than this program */
++    union {
++        struct seccomp_notif call;
++        char space[512];
++    } asked;
++    union {
++        struct seccomp_notif_resp answer;
++        char space[512];
++    } given;
++
++    /* Only one of the two ever runs, so this is much faster if both use the
++     * same processor. Linux before 6.6 does not know this. */
++#ifdef SECCOMP_IOCTL_NOTIF_SET_FLAGS
++    ioctl(job->calls_fd, SECCOMP_IOCTL_NOTIF_SET_FLAGS,
++            SECCOMP_USER_NOTIF_FD_SYNC_WAKE_UP);
++#endif
++
++    for (;;) {
++
++        /* The kernel reports an error as soon as the process has ended. Do not
++         * depend on this alone. */
++        int ready = poll(&calls, 1, 1000);
++        if (ready < 0 && errno != EINTR)
++            break;
++        if (ready <= 0) {
++            pthread_mutex_lock(&job->state_lock);
++            int finished = job->finished;
++            pthread_mutex_unlock(&job->state_lock);
++            if (finished)
++                return NULL;
++            continue;
++        }
++        if (calls.revents == POLLHUP)
++            return NULL;
++        if (!(calls.revents & POLLIN))
++            break;
++
++        /* This fails with ENOENT if the process was killed meanwhile */
++        memset(&asked, 0, sizeof(asked));
++        if (ioctl(job->calls_fd, SECCOMP_IOCTL_NOTIF_RECV, &asked)) {
++            if (errno == ENOENT || errno == EINTR)
++                continue;
++            break;
++        }
++
++        memset(&given, 0, sizeof(given));
++        given.answer.id = asked.call.id;
++
++        switch (guac_rdp_print_job_check(job, &asked.call.data)) {
++
++            case GUAC_RDP_PRINT_JOB_ALLOWED:
++                given.answer.flags = SECCOMP_USER_NOTIF_FLAG_CONTINUE;
++                break;
++
++            case GUAC_RDP_PRINT_JOB_DENIED:
++                given.answer.error = -EACCES;
++                break;
++
++            /* The process does not continue after this */
++            case GUAC_RDP_PRINT_JOB_FULL:
++                guac_client_log(job->client, GUAC_LOG_WARNING, "Print job "
++                        "stopped, because its conversion needs too much "
++                        "storage.");
++                guac_rdp_print_job_stop(job, GUAC_RDP_PRINT_JOB_TOO_LARGE);
++                continue;
++
++            /* It also cannot be determined once the process was killed */
++            case GUAC_RDP_PRINT_JOB_UNKNOWN:
++                if (ioctl(job->calls_fd, SECCOMP_IOCTL_NOTIF_ID_VALID,
++                            &asked.call.id))
++                    continue;
++                guac_client_log(job->client, GUAC_LOG_WARNING, "Print job "
++                        "stopped, because its storage cannot be determined.");
++                guac_rdp_print_job_stop(job, GUAC_RDP_PRINT_JOB_REFUSED);
++                continue;
++
++        }
++
++        /* This fails if the process was killed or got a signal meanwhile */
++        ioctl(job->calls_fd, SECCOMP_IOCTL_NOTIF_SEND, &given);
++
++    }
++
++    /* Without this thread, the process must not go on */
++    kill(job->filter_pid, SIGKILL);
++    return NULL;
++
++}
++
++/**
++ * Makes the kernel ask the storage thread of the print job about each system
++ * call of the current process which could take up storage. This cannot be
++ * undone, and applies to every program which the process runs.
++ *
++ * @param socket_fd
++ *     The socket along which the file descriptor for the storage thread is
++ *     sent.
++ *
++ * @return
++ *     Zero on success, non-zero on error.
++ */
++static int guac_rdp_print_job_restrict(int socket_fd) {
++
++    struct sock_fprog program = {
++        .len = sizeof(guac_rdp_print_job_filter)
++            / sizeof(guac_rdp_print_job_filter[0]),
++        .filter = guac_rdp_print_job_filter
++    };
++
++    if (prctl(PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0))
++        return -1;
++
++    int calls_fd = syscall(__NR_seccomp, SECCOMP_SET_MODE_FILTER,
++            SECCOMP_FILTER_FLAG_NEW_LISTENER, &program);
++    if (calls_fd < 0)
++        return -1;
++
++    char byte = 0;
++    struct iovec content = { .iov_base = &byte, .iov_len = 1 };
++    union {
++        struct cmsghdr header;
++        char space[CMSG_SPACE(sizeof(int))];
++    } control = { 0 };
++    struct msghdr message = {
++        .msg_iov = &content,
++        .msg_iovlen = 1,
++        .msg_control = &control,
++        .msg_controllen = sizeof(control)
++    };
++
++    struct cmsghdr* header = CMSG_FIRSTHDR(&message);
++    header->cmsg_level = SOL_SOCKET;
++    header->cmsg_type = SCM_RIGHTS;
++    header->cmsg_len = CMSG_LEN(sizeof(int));
++    memcpy(CMSG_DATA(header), &calls_fd, sizeof(int));
++
++    return sendmsg(socket_fd, &message, MSG_NOSIGNAL) == 1 ? 0 : -1;
++
++}
++
++/**
++ * Receives the file descriptor which guac_rdp_print_job_restrict() sends.
++ *
++ * @param socket_fd
++ *     The other end of the socket.
++ *
++ * @return
++ *     The file descriptor, or -1 if the process could not be restricted, or if
++ *     the kernel uses larger structures than the storage thread has room for.
++ */
++static int guac_rdp_print_job_receive_calls(int socket_fd) {
++
++    char byte;
++    struct iovec content = { .iov_base = &byte, .iov_len = 1 };
++    union {
++        struct cmsghdr header;
++        char space[CMSG_SPACE(sizeof(int))];
++    } control = { 0 };
++    struct msghdr message = {
++        .msg_iov = &content,
++        .msg_iovlen = 1,
++        .msg_control = &control,
++        .msg_controllen = sizeof(control)
++    };
++
++    ssize_t length;
++    do {
++        length = recvmsg(socket_fd, &message, MSG_CMSG_CLOEXEC);
++    } while (length < 0 && errno == EINTR);
++
++    struct cmsghdr* header = length == 1 ? CMSG_FIRSTHDR(&message) : NULL;
++    if (header == NULL || header->cmsg_type != SCM_RIGHTS
++            || header->cmsg_len != CMSG_LEN(sizeof(int)))
++        return -1;
++
++    int calls_fd;
++    memcpy(&calls_fd, CMSG_DATA(header), sizeof(int));
++
++    struct seccomp_notif_sizes sizes;
++    if (syscall(__NR_seccomp, SECCOMP_GET_NOTIF_SIZES, 0, &sizes)
++            || sizes.seccomp_notif > 512 || sizes.seccomp_notif_resp > 512) {
++        close(calls_fd);
++        return -1;
++    }
++
++    return calls_fd;
++
++}
++
++/**
++ * Removes the temporary files of the given print job and releases its folder.
++ *
++ * @param job
++ *     The print job, whose filter process must have ended.
++ */
++static void guac_rdp_print_job_remove_storage(guac_rdp_print_job* job) {
++
++    struct dirent* item;
++
++    int fd = openat(job->storage.folder_fd, ".",
++            O_RDONLY | O_DIRECTORY | O_CLOEXEC);
++    DIR* files = fd < 0 ? NULL : fdopendir(fd);
++
++    if (files != NULL) {
++        while ((item = readdir(files)) != NULL)
++            unlinkat(fd, item->d_name, 0);
++        closedir(files);
++    }
++    else if (fd >= 0)
++        close(fd);
++
++    /* If this fails, the gateway's supervisor removes the folder */
++    rmdir(job->storage_path);
++    guac_rdp_storage_close(&job->storage);
++
++}
++
++/**
++ * Returns a copy of the current environment in which temporary files belong
++ * into the given folder.
++ *
++ * @param entry
++ *     The "TMPDIR=..." entry to use.
++ *
++ * @return
++ *     The NULL-terminated environment, which must be freed with
++ *     guac_mem_free(). Its entries must not be freed.
++ */
++static char** guac_rdp_print_job_environment(char* entry) {
++
++    int count = 0;
++    int used = 0;
++
++    while (environ[count] != NULL)
++        count++;
++
++    char** result = guac_mem_alloc(sizeof(char*), count + 2);
++    if (result == NULL)
++        return NULL;
++
++    for (int i = 0; i < count; i++) {
++        if (strncmp(environ[i], "TMPDIR=", 7) && strncmp(environ[i], "TEMP=", 5)
++                && strncmp(environ[i], "TMP=", 4))
++            result[used++] = environ[i];
++    }
++
++    result[used++] = entry;
++    result[used] = NULL;
++    return result;
++
++}
++
+ /**
+  * Updates the state of the given print job. Any threads currently blocked by a
+  * call to guac_rdp_print_job_wait_for_ack() will be unblocked.
+@@ -210,6 +1065,13 @@ static void* guac_rdp_print_job_end_stream(guac_user* user, void* data) {
+         return NULL;
+     }
+ 
++    /* The browser must not offer an incomplete PDF */
++    pthread_mutex_lock(&job->state_lock);
++    const char* stopped = job->stopped;
++    pthread_mutex_unlock(&job->state_lock);
++    if (stopped != NULL)
++        guac_rdp_print_job_notify(user, stopped, job->filename);
++
+     /* Explicitly close down stream */
+     guac_protocol_send_end(user->socket, job->stream);
+     guac_socket_flush(user->socket);
+@@ -282,6 +1144,9 @@ static int guac_rdp_print_filter_ack_handler(guac_user* user,
+  *     The guac_client associated with the print job for which this filter
+  *     process is being created.
+  *
++ * @param storage_path
++ *     The absolute path of the folder for temporary files.
++ *
+  * @param input_fd
+  *     A pointer to an int which should receive the input file descriptor of
+  *     the filter process. PostScript input for the filter process should be
+@@ -292,31 +1157,66 @@ static int guac_rdp_print_filter_ack_handler(guac_user* user,
+  *     the filter process. PDF output from the filter process must be
+  *     continuously read from this file descriptor or the pipeline may block.
+  *
++ * @param calls_fd
++ *     A pointer to an int which should receive the file descriptor along which
++ *     the kernel asks about the system calls of the filter process. Until
++ *     someone answers, that process does not even start its program.
++ *
+  * @return
+  *     The PID of the filter process, or -1 if the filter process could not be
+  *     created. If the filter process could not be created, the values assigned
+  *     through input_fd and output_fd are undefined.
+  */
+ static pid_t guac_rdp_create_filter_process(guac_client* client,
+-        int* input_fd, int* output_fd) {
++        const char* storage_path, int* input_fd, int* output_fd,
++        int* calls_fd) {
+ 
+     int child_pid;
++    int calls_socket[2];
+     int stdin_pipe[2];
+     int stdout_pipe[2];
++    char temporary[GUAC_RDP_PRINT_JOB_FILENAME_MAX_LENGTH + 16];
++
++    /* No file can ever become larger than this, whatever happens. The storage
++     * thread refuses a write before that. */
++    const struct rlimit file_limit = {
++        .rlim_cur = GUAC_RDP_STORAGE_PRINT_RESERVED,
++        .rlim_max = GUAC_RDP_STORAGE_PRINT_RESERVED
++    };
++
++    /* Prepare everything which needs memory before the fork */
++    snprintf(temporary, sizeof(temporary), "TMPDIR=%s", storage_path);
++    char** environment = guac_rdp_print_job_environment(temporary);
++    if (environment == NULL)
++        return -1;
+ 
+     /* Create STDIN pipe */
+-    if (pipe(stdin_pipe)) {
++    if (pipe2(stdin_pipe, O_CLOEXEC)) {
+         guac_client_log(client, GUAC_LOG_ERROR, "Unable to create STDIN "
+                 "pipe for PDF filter process: %s", strerror(errno));
++        guac_mem_free(environment);
+         return -1;
+     }
+ 
+     /* Create STDOUT pipe */
+-    if (pipe(stdout_pipe)) {
++    if (pipe2(stdout_pipe, O_CLOEXEC)) {
+         guac_client_log(client, GUAC_LOG_ERROR, "Unable to create STDOUT "
+                 "pipe for PDF filter process: %s", strerror(errno));
+         close(stdin_pipe[0]);
+         close(stdin_pipe[1]);
++        guac_mem_free(environment);
++        return -1;
++    }
++
++    /* Create socket for the file descriptor of the system calls */
++    if (socketpair(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0, calls_socket)) {
++        guac_client_log(client, GUAC_LOG_ERROR, "Unable to create socket for "
++                "PDF filter process: %s", strerror(errno));
++        close(stdin_pipe[0]);
++        close(stdin_pipe[1]);
++        close(stdout_pipe[0]);
++        close(stdout_pipe[1]);
++        guac_mem_free(environment);
+         return -1;
+     }
+ 
+@@ -335,6 +1235,9 @@ static pid_t guac_rdp_create_filter_process(guac_client* client,
+         close(stdin_pipe[1]);
+         close(stdout_pipe[0]);
+         close(stdout_pipe[1]);
++        close(calls_socket[0]);
++        close(calls_socket[1]);
++        guac_mem_free(environment);
+         return -1;
+     }
+ 
+@@ -349,11 +1252,13 @@ static pid_t guac_rdp_create_filter_process(guac_client* client,
+         dup2(stdin_pipe[0], STDIN_FILENO);
+         dup2(stdout_pipe[1], STDOUT_FILENO);
+ 
+-        /* Run PDF filter */
++        /* Run PDF filter, but only with its limits */
+         guac_client_log(client, GUAC_LOG_INFO, "Running %s",
+                 guac_rdp_pdf_filter_command[0]);
+-        if (execvp(guac_rdp_pdf_filter_command[0],
+-                    guac_rdp_pdf_filter_command) < 0)
++        if (setrlimit(RLIMIT_FSIZE, &file_limit)
++                || guac_rdp_print_job_restrict(calls_socket[1])
++                || execvpe(guac_rdp_pdf_filter_command[0],
++                    guac_rdp_pdf_filter_command, environment) < 0)
+             guac_client_log(client, GUAC_LOG_ERROR, "Unable to execute PDF "
+                     "filter command: %s", strerror(errno));
+         else
+@@ -372,6 +1277,23 @@ static pid_t guac_rdp_create_filter_process(guac_client* client,
+     /* Close unneeded ends of pipe */
+     close(stdin_pipe[0]);
+     close(stdout_pipe[1]);
++    close(calls_socket[1]);
++    guac_mem_free(environment);
++
++    /* The process waits for answers from now on. If it could not be restricted,
++     * it ends by itself, and the other end of the socket with it. */
++    *calls_fd = guac_rdp_print_job_receive_calls(calls_socket[0]);
++    close(calls_socket[0]);
++    if (*calls_fd < 0) {
++        guac_client_log(client, GUAC_LOG_ERROR, "Unable to limit the storage "
++                "of the PDF filter process.");
++        kill(child_pid, SIGKILL);
++        waitpid(child_pid, NULL, 0);
++        close(*input_fd);
++        close(*output_fd);
++        return -1;
++    }
++
+     return child_pid;
+ 
+ }
+@@ -430,14 +1352,24 @@ static void* guac_rdp_print_job_output_thread(void* data) {
+         guac_client_log(job->client, GUAC_LOG_ERROR,
+                 "Error reading from filter: %s", strerror(errno));
+ 
++    /* Nothing reads the output any more. Wait until the process has ended, as
++     * its storage is available to others after this job. */
++    kill(job->filter_pid, SIGKILL);
++    waitpid(job->filter_pid, NULL, 0);
++
+     /* Terminate stream */
+     guac_client_for_user(job->client, job->user,
+             guac_rdp_print_job_end_stream, job);
+ 
+-    /* Ensure all associated file descriptors are closed */
+-    close(job->input_fd);
++    /* Only this thread closes the output, and only guac_rdp_print_job_free()
++     * closes the input. Closing one twice could close a file of the drive. */
+     close(job->output_fd);
+ 
++    /* The storage thread also ends now, if it has not done so */
++    pthread_mutex_lock(&job->state_lock);
++    job->finished = 1;
++    pthread_mutex_unlock(&job->state_lock);
++
+     guac_client_log(job->client, GUAC_LOG_DEBUG, "Print job completed.");
+     return NULL;
+ 
+@@ -455,9 +1387,32 @@ void* guac_rdp_print_job_alloc(guac_user* user, void* data) {
+         return NULL;
+ 
+     /* Bail early if allocation fails */
+-    guac_rdp_print_job* job = guac_mem_alloc(sizeof(guac_rdp_print_job));
+-    if (job == NULL)
++    guac_rdp_print_job* job = guac_mem_zalloc(sizeof(guac_rdp_print_job));
++    if (job == NULL) {
++        guac_user_free_stream(user, stream);
++        return NULL;
++    }
++
++    /* Reserve the storage for the conversion before anything is started */
++    struct timespec now;
++    clock_gettime(CLOCK_REALTIME, &now);
++    snprintf(job->storage_path, sizeof(job->storage_path),
++            GUAC_RDP_STORAGE_ROOT "/.print-%i-%lli-%li", (int) getpid(),
++            (long long) now.tv_sec, now.tv_nsec);
++    int error = guac_rdp_storage_open(&job->storage, job->storage_path);
++    if (error || guac_rdp_storage_reserve(&job->storage,
++                GUAC_RDP_STORAGE_PRINT_RESERVED,
++                GUAC_RDP_STORAGE_PRINT_RESERVED)) {
++        guac_client_log(user->client, GUAC_LOG_WARNING, "Print job refused: %s",
++                error ? strerror(error) : "The gateway has no storage left.");
++        if (!error)
++            guac_rdp_print_job_remove_storage(job);
++        guac_rdp_print_job_notify(user, GUAC_RDP_PRINT_JOB_REFUSED,
++                GUAC_RDP_PRINT_JOB_DEFAULT_FILENAME);
++        guac_user_free_stream(user, stream);
++        guac_mem_free(job);
+         return NULL;
++    }
+ 
+     /* Associate job with stream and dependent data */
+     job->client = user->client;
+@@ -468,16 +1423,16 @@ void* guac_rdp_print_job_alloc(guac_user* user, void* data) {
+     /* Set default filename for job */
+     strcpy(job->filename, GUAC_RDP_PRINT_JOB_DEFAULT_FILENAME);
+ 
+-    /* Prepare stream for receipt of acks */
+-    stream->ack_handler = guac_rdp_print_filter_ack_handler;
+-    stream->data = job;
+-
+     /* Create print filter process */
+     job->filter_pid = guac_rdp_create_filter_process(job->client,
+-            &job->input_fd, &job->output_fd);
++            job->storage_path, &job->input_fd, &job->output_fd,
++            &job->calls_fd);
+ 
+     /* Abort if print filter process cannot be created */
+     if (job->filter_pid == -1) {
++        guac_rdp_print_job_remove_storage(job);
++        guac_rdp_print_job_notify(user, GUAC_RDP_PRINT_JOB_REFUSED,
++                GUAC_RDP_PRINT_JOB_DEFAULT_FILENAME);
+         guac_user_free_stream(user, stream);
+         guac_mem_free(job);
+         return NULL;
+@@ -488,9 +1443,48 @@ void* guac_rdp_print_job_alloc(guac_user* user, void* data) {
+     pthread_cond_init(&job->state_modified, NULL);
+     pthread_mutex_init(&job->state_lock, NULL);
+ 
+-    /* Start output thread */
+-    pthread_create(&job->output_thread, NULL,
+-            guac_rdp_print_job_output_thread, job);
++    /* Prepare stream for receipt of acks */
++    stream->data = job;
++    stream->ack_handler = guac_rdp_print_filter_ack_handler;
++
++    /* Nothing may be converted without the thread which watches the storage,
++     * and only the output thread ends a job. So a job needs both. */
++    int watched = !pthread_create(&job->storage_thread, NULL,
++            guac_rdp_print_job_storage_thread, job);
++    if (!watched || pthread_create(&job->output_thread, NULL,
++                guac_rdp_print_job_output_thread, job)) {
++
++        guac_client_log(user->client, GUAC_LOG_WARNING, "Print job refused: "
++                "Unable to start a thread.");
++
++        stream->ack_handler = NULL;
++        stream->data = NULL;
++
++        /* Wait until the process has ended, as it could still add a file */
++        kill(job->filter_pid, SIGKILL);
++        waitpid(job->filter_pid, NULL, 0);
++
++        if (watched) {
++            pthread_mutex_lock(&job->state_lock);
++            job->finished = 1;
++            pthread_mutex_unlock(&job->state_lock);
++            pthread_join(job->storage_thread, NULL);
++        }
++
++        close(job->input_fd);
++        close(job->output_fd);
++        close(job->calls_fd);
++        guac_rdp_print_job_remove_storage(job);
++
++        guac_rdp_print_job_notify(user, GUAC_RDP_PRINT_JOB_REFUSED,
++                GUAC_RDP_PRINT_JOB_DEFAULT_FILENAME);
++        guac_user_free_stream(user, stream);
++        pthread_cond_destroy(&job->state_modified);
++        pthread_mutex_destroy(&job->state_lock);
++        guac_mem_free(job);
++        return NULL;
++
++    }
+ 
+     /* Print job allocated successfully */
+     return job;
+@@ -651,12 +1645,17 @@ void guac_rdp_print_job_free(guac_rdp_print_job* job) {
+      * those messages are blocked) */
+     int unlock_status = pthread_mutex_unlock(&(rdp_client->message_lock));
+     pthread_join(job->output_thread, NULL);
++    pthread_join(job->storage_thread, NULL);
+ 
+     /* Restore RDP message lock state */
+     if (!unlock_status)
+         pthread_mutex_lock(&(rdp_client->message_lock));
+ 
++    close(job->calls_fd);
++    guac_rdp_print_job_remove_storage(job);
++
+     /* Destroy lock */
++    pthread_cond_destroy(&job->state_modified);
+     pthread_mutex_destroy(&(job->state_lock));
+ 
+     /* Free base structure */
+@@ -666,13 +1665,10 @@ void guac_rdp_print_job_free(guac_rdp_print_job* job) {
+ 
+ void guac_rdp_print_job_kill(guac_rdp_print_job* job) {
+ 
+-    /* Forcibly kill filter process, if running */
++    /* Forcibly kill filter process, if running. This also ends all I/O with
++     * it, so that the thread which owns each file descriptor closes it. */
+     kill(job->filter_pid, SIGKILL);
+ 
+-    /* Stop all handling of I/O */
+-    close(job->input_fd);
+-    close(job->output_fd);
+-
+     /* Mark stream as closed */
+     guac_rdp_print_job_set_state(job, GUAC_RDP_PRINT_JOB_CLOSED);
+ 
+--- a/src/protocols/rdp/print-job.h
++++ b/src/protocols/rdp/print-job.h
+@@ -20,6 +20,8 @@
+ #ifndef GUAC_RDP_PRINT_JOB_H
+ #define GUAC_RDP_PRINT_JOB_H
+ 
++#include "fs.h"
++
+ #include <guacamole/client.h>
+ #include <guacamole/stream.h>
+ #include <guacamole/user.h>
+@@ -33,6 +35,20 @@
+  */
+ #define GUAC_RDP_PRINT_JOB_FILENAME_MAX_LENGTH 1024
+ 
++/**
++ * The mimetype of an empty file which tells the user's browser that the
++ * conversion of the current print job needed too much storage, so that its
++ * PDF is incomplete.
++ */
++#define GUAC_RDP_PRINT_JOB_TOO_LARGE "application/vnd.hyperwatch.print-too-large"
++
++/**
++ * The mimetype of an empty file which tells the user's browser that a print
++ * job was refused, because all sessions together have no storage left or
++ * nothing more can be started.
++ */
++#define GUAC_RDP_PRINT_JOB_REFUSED "application/vnd.hyperwatch.print-refused"
++
+ /**
+  * The default filename to use for the PDF output of an RDP print job if no
+  * document title can be found within the printed data.
+@@ -146,6 +162,58 @@ typedef struct guac_rdp_print_job {
+      */
+     int bytes_received;
+ 
++    /**
++     * The folder for the temporary files of the print filter process.
++     */
++    guac_rdp_storage storage;
++
++    /**
++     * The absolute path of that folder.
++     */
++    char storage_path[GUAC_RDP_PRINT_JOB_FILENAME_MAX_LENGTH];
++
++    /**
++     * The file descriptor along which the kernel asks about each system call of
++     * the print filter process which could take up storage.
++     */
++    int calls_fd;
++
++    /**
++     * Thread which answers there, so that the process never stores too much.
++     */
++    pthread_t storage_thread;
++
++    /**
++     * The number of bytes which the content of the files may take up in
++     * addition before they must be measured again. Only used by the storage
++     * thread.
++     */
++    uint64_t bytes_left;
++
++    /**
++     * The same for everything that the file system allocates, including the
++     * folder and the lists of blocks. Only used by the storage thread.
++     */
++    uint64_t space_left;
++
++    /**
++     * The number of files which it may create until then. Only used by the
++     * storage thread.
++     */
++    int files_left;
++
++    /**
++     * The mimetype which tells the user's browser why the print filter process
++     * was stopped, or NULL if it was not. Protected by state_lock.
++     */
++    const char* stopped;
++
++    /**
++     * Whether the output of the print filter process has ended, and the process
++     * with it. Protected by state_lock.
++     */
++    int finished;
++
+ } guac_rdp_print_job;
+ 
+ /**
+--- a/src/protocols/rdp/rdp.c
++++ b/src/protocols/rdp/rdp.c
+@@ -676,6 +676,7 @@ static int guac_rdp_handle_connection(guac_client* client) {
+     if (rdp_client->active_job != NULL) {
+         guac_rdp_print_job_kill(rdp_client->active_job);
+         guac_rdp_print_job_free(rdp_client->active_job);
++        rdp_client->active_job = NULL;
+     }
+ 
+     /* Disconnect client and channels */
+--- a/src/protocols/rdp/upload.c
++++ b/src/protocols/rdp/upload.c
+@@ -70,6 +70,39 @@ static void __generate_upload_path(const char* filename, char* path) {
+ 
+ }
+ 
++/**
++ * Tells the user why a file cannot be uploaded. A full drive and a full
++ * gateway have their own status, because the user can do something about them.
++ *
++ * @param user
++ *     The user uploading the file.
++ *
++ * @param stream
++ *     The stream along which the file is received.
++ *
++ * @param error
++ *     The GUAC_RDP_FS error code.
++ *
++ * @param message
++ *     The message to send if the error is not about storage.
++ */
++static void guac_rdp_upload_refuse(guac_user* user, guac_stream* stream,
++        int error, const char* message) {
++
++    if (error == GUAC_RDP_FS_ENOSPC)
++        guac_protocol_send_ack(user->socket, stream, "FAIL (DRIVE FULL)",
++                GUAC_PROTOCOL_STATUS_CLIENT_OVERRUN);
++    else if (error == GUAC_RDP_FS_ESHARED)
++        guac_protocol_send_ack(user->socket, stream, "FAIL (GATEWAY FULL)",
++                GUAC_PROTOCOL_STATUS_SERVER_BUSY);
++    else
++        guac_protocol_send_ack(user->socket, stream, message,
++                GUAC_PROTOCOL_STATUS_CLIENT_FORBIDDEN);
++
++    guac_socket_flush(user->socket);
++
++}
++
+ int guac_rdp_upload_file_handler(guac_user* user, guac_stream* stream,
+         char* mimetype, char* filename) {
+ 
+@@ -107,9 +140,7 @@ int guac_rdp_upload_file_handler(guac_user* user, guac_stream* stream,
+     file_id = guac_rdp_fs_open(fs, file_path, GENERIC_WRITE, 0,
+             FILE_OVERWRITE_IF, 0);
+     if (file_id < 0) {
+-        guac_protocol_send_ack(user->socket, stream, "FAIL (CANNOT OPEN)",
+-                GUAC_PROTOCOL_STATUS_CLIENT_FORBIDDEN);
+-        guac_socket_flush(user->socket);
++        guac_rdp_upload_refuse(user, stream, file_id, "FAIL (CANNOT OPEN)");
+         return 0;
+     }
+ 
+@@ -152,12 +183,17 @@ int guac_rdp_upload_blob_handler(guac_user* user, guac_stream* stream,
+         bytes_written = guac_rdp_fs_write(fs, upload_status->file_id,
+                 upload_status->offset, data, length);
+ 
+-        /* On error, abort */
++        /* On error, abort. An incomplete file is of no use, and would keep
++         * its space, so remove it. */
+         if (bytes_written < 0) {
+-            guac_protocol_send_ack(user->socket, stream,
+-                    "FAIL (BAD WRITE)",
+-                    GUAC_PROTOCOL_STATUS_CLIENT_FORBIDDEN);
+-            guac_socket_flush(user->socket);
++            guac_rdp_fs_delete(fs, upload_status->file_id);
++            guac_rdp_fs_close(fs, upload_status->file_id);
++            guac_mem_free(upload_status);
++            stream->data = NULL;
++            stream->blob_handler = NULL;
++            stream->end_handler = NULL;
++            guac_rdp_upload_refuse(user, stream, bytes_written,
++                    "FAIL (BAD WRITE)");
+             return 0;
+         }
+ 
+@@ -236,9 +272,7 @@ int guac_rdp_upload_put_handler(guac_user* user, guac_object* object,
+ 
+     /* Abort on failure */
+     if (file_id < 0) {
+-        guac_protocol_send_ack(user->socket, stream, "FAIL (CANNOT OPEN)",
+-                GUAC_PROTOCOL_STATUS_CLIENT_FORBIDDEN);
+-        guac_socket_flush(user->socket);
++        guac_rdp_upload_refuse(user, stream, file_id, "FAIL (CANNOT OPEN)");
+         return 0;
+     }
+ 

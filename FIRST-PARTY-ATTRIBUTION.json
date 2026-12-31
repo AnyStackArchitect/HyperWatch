@@ -1,0 +1,6103 @@
+{
+  "schemaVersion": 1,
+  "copyright": "Copyright (c) 2026 Eric Black",
+  "spdx": "AGPL-3.0-only",
+  "scope": "Public source of HyperWatch and first-party code in the Windows package and the gateway image. Vendor code keeps its own licenses. The complete LICENSE applies to first-party files.",
+  "entries": [
+    {
+      "path": ".gitattributes",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/bug_report.yml",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/config.yml",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/feature_request.yml",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": ".github/PULL_REQUEST_TEMPLATE.md",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source/document header",
+      "header": "present"
+    },
+    {
+      "path": ".gitignore",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source/document header",
+      "header": "present"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source/document header",
+      "header": "present"
+    },
+    {
+      "path": "FIRST-PARTY-ATTRIBUTION.json",
+      "ownership": "first-party",
+      "placement": "root-license-and-inventory",
+      "reason": "format prohibits comments; root AGPL-3.0 LICENSE and attribution inventory"
+    },
+    {
+      "path": "LICENSE",
+      "ownership": "project-license",
+      "placement": "retained-upstream-or-project-license",
+      "reason": "unmodified full project GNU AGPL-3.0 license"
+    },
+    {
+      "path": "NOTICE.md",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "project copyright, license statement and AGPL section 7(b) attribution term"
+    },
+    {
+      "path": "README.md",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source/document header",
+      "header": "present"
+    },
+    {
+      "path": "ROADMAP.md",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source/document header",
+      "header": "present"
+    },
+    {
+      "path": "SECURITY.md",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source/document header",
+      "header": "present"
+    },
+    {
+      "path": "SUPPORT.md",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source/document header",
+      "header": "present"
+    },
+    {
+      "path": "THIRD-PARTY-NOTICES/Node.js-24.24.0-LICENSE.txt",
+      "ownership": "third-party",
+      "placement": "retained-upstream-or-project-license",
+      "reason": "upstream or component license/notices retained without Eric Black relabeling"
+    },
+    {
+      "path": "collector/Get-HyperWatchSnapshot.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "collector/Get-HyperWatchStandaloneSnapshot.Remote.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "collector/Get-HyperWatchStandaloneSnapshot.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "collector/HyperWatch.Helpers.psm1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "collector/HyperWatch.StandaloneSession.psm1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "collector/HyperWatch.VmIdentity.psm1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "collector/Test-HyperWatchClusterAccess.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "collector/Test-HyperWatchStandaloneAccess.Remote.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "collector/Test-HyperWatchStandaloneAccess.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "config/hyperwatch.env.example.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "config/iis-hyperwatch-public.web.config.example",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source/document header",
+      "header": "present"
+    },
+    {
+      "path": "config/iis-hyperwatch.web.config.example",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source/document header",
+      "header": "present"
+    },
+    {
+      "path": "docs/ADMINISTRATION.md",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source/document header",
+      "header": "present"
+    },
+    {
+      "path": "docs/ARCHITECTURE.md",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source/document header",
+      "header": "present"
+    },
+    {
+      "path": "docs/BUILDING.md",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source/document header",
+      "header": "present"
+    },
+    {
+      "path": "docs/CLIPBOARD-RULES.md",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source/document header",
+      "header": "present"
+    },
+    {
+      "path": "docs/COMPONENT-DISTRIBUTION.md",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source/document header",
+      "header": "present"
+    },
+    {
+      "path": "docs/CORRESPONDING-SOURCE.md",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source/document header",
+      "header": "present"
+    },
+    {
+      "path": "docs/DEPLOYMENT-WINDOWS.md",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source/document header",
+      "header": "present"
+    },
+    {
+      "path": "docs/GATEWAY-SETUP.md",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source/document header",
+      "header": "present"
+    },
+    {
+      "path": "docs/LEAST-PRIVILEGE-COLLECTION.md",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source/document header",
+      "header": "present"
+    },
+    {
+      "path": "docs/MANAGED-RDP-ARCHITECTURE.md",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source/document header",
+      "header": "present"
+    },
+    {
+      "path": "docs/MONITORING.md",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source/document header",
+      "header": "present"
+    },
+    {
+      "path": "docs/OPERATIONS.md",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source/document header",
+      "header": "present"
+    },
+    {
+      "path": "docs/PUBLIC-DISTRIBUTION.md",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source/document header",
+      "header": "present"
+    },
+    {
+      "path": "docs/README.md",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source/document header",
+      "header": "present"
+    },
+    {
+      "path": "docs/RELEASE-VERIFICATION.md",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source/document header",
+      "header": "present"
+    },
+    {
+      "path": "docs/SCREENSHOTS.md",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source/document header",
+      "header": "present"
+    },
+    {
+      "path": "docs/SOURCE-DELIVERY-CONTENTS.md",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source/document header",
+      "header": "present"
+    },
+    {
+      "path": "docs/SUPPLY-CHAIN.md",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source/document header",
+      "header": "present"
+    },
+    {
+      "path": "docs/THREAT-MODEL.md",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source/document header",
+      "header": "present"
+    },
+    {
+      "path": "docs/TROUBLESHOOTING.md",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source/document header",
+      "header": "present"
+    },
+    {
+      "path": "docs/images/hyperwatch-architecture.png",
+      "ownership": "first-party-artwork",
+      "placement": "root-license-and-inventory",
+      "reason": "binary artwork; root AGPL-3.0 LICENSE and attribution inventory"
+    },
+    {
+      "path": "docs/images/hyperwatch-banner.png",
+      "ownership": "first-party-artwork",
+      "placement": "root-license-and-inventory",
+      "reason": "binary artwork; root AGPL-3.0 LICENSE and attribution inventory"
+    },
+    {
+      "path": "docs/images/hyperwatch-clipboard.png",
+      "ownership": "first-party-artwork",
+      "placement": "root-license-and-inventory",
+      "reason": "binary artwork; root AGPL-3.0 LICENSE and attribution inventory"
+    },
+    {
+      "path": "docs/images/hyperwatch-gateways.png",
+      "ownership": "first-party-artwork",
+      "placement": "root-license-and-inventory",
+      "reason": "binary artwork; root AGPL-3.0 LICENSE and attribution inventory"
+    },
+    {
+      "path": "docs/screenshots/access.png",
+      "ownership": "first-party-artwork",
+      "placement": "root-license-and-inventory",
+      "reason": "binary artwork; root AGPL-3.0 LICENSE and attribution inventory"
+    },
+    {
+      "path": "docs/screenshots/alert-policy.png",
+      "ownership": "first-party-artwork",
+      "placement": "root-license-and-inventory",
+      "reason": "binary artwork; root AGPL-3.0 LICENSE and attribution inventory"
+    },
+    {
+      "path": "docs/screenshots/alerts.png",
+      "ownership": "first-party-artwork",
+      "placement": "root-license-and-inventory",
+      "reason": "binary artwork; root AGPL-3.0 LICENSE and attribution inventory"
+    },
+    {
+      "path": "docs/screenshots/cluster.png",
+      "ownership": "first-party-artwork",
+      "placement": "root-license-and-inventory",
+      "reason": "binary artwork; root AGPL-3.0 LICENSE and attribution inventory"
+    },
+    {
+      "path": "docs/screenshots/connections.png",
+      "ownership": "first-party-artwork",
+      "placement": "root-license-and-inventory",
+      "reason": "binary artwork; root AGPL-3.0 LICENSE and attribution inventory"
+    },
+    {
+      "path": "docs/screenshots/dashboard.png",
+      "ownership": "first-party-artwork",
+      "placement": "root-license-and-inventory",
+      "reason": "binary artwork; root AGPL-3.0 LICENSE and attribution inventory"
+    },
+    {
+      "path": "docs/screenshots/history.png",
+      "ownership": "first-party-artwork",
+      "placement": "root-license-and-inventory",
+      "reason": "binary artwork; root AGPL-3.0 LICENSE and attribution inventory"
+    },
+    {
+      "path": "docs/screenshots/remote-desktop.png",
+      "ownership": "first-party-artwork",
+      "placement": "root-license-and-inventory",
+      "reason": "binary artwork; root AGPL-3.0 LICENSE and attribution inventory"
+    },
+    {
+      "path": "docs/screenshots/setup-monitoring.png",
+      "ownership": "first-party-artwork",
+      "placement": "root-license-and-inventory",
+      "reason": "binary artwork; root AGPL-3.0 LICENSE and attribution inventory"
+    },
+    {
+      "path": "docs/screenshots/setup-review.png",
+      "ownership": "first-party-artwork",
+      "placement": "root-license-and-inventory",
+      "reason": "binary artwork; root AGPL-3.0 LICENSE and attribution inventory"
+    },
+    {
+      "path": "docs/screenshots/setup-system-check.png",
+      "ownership": "first-party-artwork",
+      "placement": "root-license-and-inventory",
+      "reason": "binary artwork; root AGPL-3.0 LICENSE and attribution inventory"
+    },
+    {
+      "path": "docs/screenshots/setup-welcome.png",
+      "ownership": "first-party-artwork",
+      "placement": "root-license-and-inventory",
+      "reason": "binary artwork; root AGPL-3.0 LICENSE and attribution inventory"
+    },
+    {
+      "path": "docs/screenshots/standalone.png",
+      "ownership": "first-party-artwork",
+      "placement": "root-license-and-inventory",
+      "reason": "binary artwork; root AGPL-3.0 LICENSE and attribution inventory"
+    },
+    {
+      "path": "docs/screenshots/storage.png",
+      "ownership": "first-party-artwork",
+      "placement": "root-license-and-inventory",
+      "reason": "binary artwork; root AGPL-3.0 LICENSE and attribution inventory"
+    },
+    {
+      "path": "docs/screenshots/system.png",
+      "ownership": "first-party-artwork",
+      "placement": "root-license-and-inventory",
+      "reason": "binary artwork; root AGPL-3.0 LICENSE and attribution inventory"
+    },
+    {
+      "path": "docs/third-party/IIS/ARR-EULA.rtf",
+      "ownership": "third-party",
+      "placement": "retained-upstream-or-project-license",
+      "reason": "upstream or component license/notices retained without Eric Black relabeling"
+    },
+    {
+      "path": "docs/third-party/IIS/URL-REWRITE-EULA.rtf",
+      "ownership": "third-party",
+      "placement": "retained-upstream-or-project-license",
+      "reason": "upstream or component license/notices retained without Eric Black relabeling"
+    },
+    {
+      "path": "docs/third-party/Managed-Java/NOTICES.txt",
+      "ownership": "third-party",
+      "placement": "retained-upstream-or-project-license",
+      "reason": "upstream or component license/notices retained without Eric Black relabeling"
+    },
+    {
+      "path": "docs/third-party/WSL/LICENSE",
+      "ownership": "third-party",
+      "placement": "retained-upstream-or-project-license",
+      "reason": "upstream or component license/notices retained without Eric Black relabeling"
+    },
+    {
+      "path": "docs/third-party/WSL/NOTICE.txt",
+      "ownership": "third-party",
+      "placement": "retained-upstream-or-project-license",
+      "reason": "upstream or component license/notices retained without Eric Black relabeling"
+    },
+    {
+      "path": "iis/HyperWatch.WindowsAuthBridge.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "iis/public/access-denied.html",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source/document header",
+      "header": "present"
+    },
+    {
+      "path": "iis/public/authentication-unavailable.html",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source/document header",
+      "header": "present"
+    },
+    {
+      "path": "iis/public/index.html",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source/document header",
+      "header": "present"
+    },
+    {
+      "path": "iis/public/signin.css",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "iis/public/signin.js",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "installer/HyperWatch.Setup.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "installer/HyperWatch.Setup.ico",
+      "ownership": "first-party-artwork",
+      "placement": "root-license-and-inventory",
+      "reason": "binary artwork; root AGPL-3.0 LICENSE and attribution inventory"
+    },
+    {
+      "path": "installer/HyperWatch.Setup.manifest",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source/document header",
+      "header": "present"
+    },
+    {
+      "path": "package.json",
+      "ownership": "first-party",
+      "placement": "root-license-and-inventory",
+      "reason": "format prohibits comments; root AGPL-3.0 LICENSE and attribution inventory"
+    },
+    {
+      "path": "public/account-menu.js",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "public/app.js",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "public/assets/appearance.js",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "public/assets/hyperwatch-lockup.svg",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source/document header",
+      "header": "present"
+    },
+    {
+      "path": "public/assets/hyperwatch-mark-64.png",
+      "ownership": "first-party-artwork",
+      "placement": "root-license-and-inventory",
+      "reason": "binary artwork; root AGPL-3.0 LICENSE and attribution inventory"
+    },
+    {
+      "path": "public/assets/hyperwatch-mark.svg",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source/document header",
+      "header": "present"
+    },
+    {
+      "path": "public/assets/hyperwatch-splash-background.svg",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source/document header",
+      "header": "present"
+    },
+    {
+      "path": "public/connection-feedback.js",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "public/dialog-lifetime.js",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "public/history-ui.js",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "public/index.html",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source/document header",
+      "header": "present"
+    },
+    {
+      "path": "public/maintenance-ui.js",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "public/managed-rdp-clipboard.js",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "public/managed-rdp-control.js",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "public/managed-rdp-launch.js",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "public/managed-rdp-page.js",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "public/managed-rdp-publication.js",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "public/managed-rdp-timer-worker.js",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "public/managed-rdp-timers.js",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "public/managed-rdp-tunnel.js",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "public/managed-rdp-viewer.js",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "public/managed-rdp.css",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "public/managed-rdp.html",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source/document header",
+      "header": "present"
+    },
+    {
+      "path": "public/remote-access-ui.js",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "public/styles.css",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "public/system-ui.js",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "public/vendor/guacamole/SOURCE-MANIFEST.json",
+      "ownership": "third-party",
+      "placement": "retained-upstream-or-project-license",
+      "reason": "upstream or component license/notices retained without Eric Black relabeling"
+    },
+    {
+      "path": "public/vendor/guacamole/UPSTREAM-WAR-LICENSE.txt",
+      "ownership": "third-party",
+      "placement": "retained-upstream-or-project-license",
+      "reason": "upstream or component license/notices retained without Eric Black relabeling"
+    },
+    {
+      "path": "public/vendor/guacamole/UPSTREAM-WAR-NOTICE.txt",
+      "ownership": "third-party",
+      "placement": "retained-upstream-or-project-license",
+      "reason": "upstream or component license/notices retained without Eric Black relabeling"
+    },
+    {
+      "path": "public/vendor/guacamole/guacamole-common-1.6.0.min.js",
+      "ownership": "third-party",
+      "placement": "retained-upstream-or-project-license",
+      "reason": "upstream or component license/notices retained without Eric Black relabeling"
+    },
+    {
+      "path": "scripts/Backup-HyperWatch.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "scripts/Build-HyperWatchLocal.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "scripts/Build-HyperWatchPackage.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "scripts/Compose-HyperWatchGatewayBundle.py",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "scripts/Enable-HyperWatchFirewall.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "scripts/Get-HyperWatchUserGroups.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "scripts/HyperWatch.ChildLaunch.psm1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "scripts/HyperWatch.CollectorIdentity.psm1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "scripts/HyperWatch.CollectorWorker.psm1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "scripts/HyperWatch.Config.psm1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "scripts/HyperWatch.GatewayArchives.psm1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "scripts/HyperWatch.GatewayHost.psm1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "scripts/HyperWatch.GatewayPackage.psm1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "scripts/HyperWatch.GatewayPreparation.psm1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "scripts/HyperWatch.GatewayPublicationRecovery.psm1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "scripts/HyperWatch.GatewaySelection.psm1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "scripts/HyperWatch.GatewaySetup.psm1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "scripts/HyperWatch.GatewaySetupSafety.psm1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "scripts/HyperWatch.HelperOperations.psm1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "scripts/HyperWatch.IisPrerequisiteDownloads.psm1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "scripts/HyperWatch.Lifecycle.psm1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "scripts/HyperWatch.MsiIdentity.psm1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "scripts/HyperWatch.Offline.psm1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "scripts/HyperWatch.ProtectedState.psm1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "scripts/HyperWatch.Publication.psm1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "scripts/HyperWatch.ReleaseArchive.psm1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "scripts/HyperWatch.ReproduciblePackage.psm1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "scripts/HyperWatch.RestoreProof.psm1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "scripts/HyperWatch.RetiredRuntime.psm1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "scripts/HyperWatch.ServiceIpc.psm1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "scripts/HyperWatch.SetupCleanup.psm1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "scripts/HyperWatch.SetupIcon.psm1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "scripts/HyperWatch.SetupPrerequisites.psm1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "scripts/HyperWatch.SetupResume.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "scripts/HyperWatch.TrustedHosts.psm1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "scripts/HyperWatch.Validation.psm1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "scripts/HyperWatch.WslPrerequisites.psm1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "scripts/Install-HyperWatch.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "scripts/Install-HyperWatchIisAuthBridge.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "scripts/Install-HyperWatchIisPublishing.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "scripts/Install-HyperWatchTask.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "scripts/Invoke-HyperWatchUnattended.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "scripts/Invoke-LocalValidation.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "scripts/Manage-HyperWatchAccessGroups.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "scripts/Manage-HyperWatchCollectionIdentity.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "scripts/Manage-HyperWatchCollectorVault.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "scripts/Manage-HyperWatchGatewayArchives.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "scripts/Manage-HyperWatchServices.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "scripts/New-HyperWatchCompilerInputManifest.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "scripts/New-HyperWatchLocalCertificate.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "scripts/Prepare-HyperWatchPrerequisites.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "scripts/Prepare-HyperWatchSourceDelivery.py",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "scripts/Repair-HyperWatchGatewayPublication.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "scripts/Restore-HyperWatchBackup.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "scripts/Save-HyperWatchLocalEvidence.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "scripts/Setup-HyperWatch.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "scripts/Start-HyperWatch.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "scripts/Start-HyperWatchCollector.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "scripts/Start-HyperWatchCollectorControl.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "scripts/Start-HyperWatchCore.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "scripts/Start-HyperWatchHostHelper.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "scripts/Test-HyperWatchGatewayBundle.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "scripts/Test-HyperWatchInstallation.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "scripts/Test-HyperWatchLocalEvidence.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "scripts/Test-HyperWatchPackage.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "scripts/Test-HyperWatchPublicReadiness.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "scripts/Test-HyperWatchRelease.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "scripts/Test-HyperWatchSetupPrerequisites.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "scripts/Uninstall-HyperWatch.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "scripts/check-public-distribution.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "scripts/check-public-distribution.py",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "scripts/check-source-attribution.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "scripts/dev.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "scripts/hyperwatch-lifecycle.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/CollectorProcess.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.Bundle.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.CommittedWitness.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.Completion.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.CompletionNative.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.Configuration.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.Configuration.manifest",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source/document header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.ConfigurationImage.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.ConfigurationImageMetadata.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.ConfigurationImageNative.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.ConfigurationParent.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.ConfigurationResource.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.Controller.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.Exchange.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.ExchangeClient.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.HostRuntime.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.ImportAttempt.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.ImportClient.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.ImportCompletion.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.ImportCoordinator.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.ImportHardening.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.ImportHistoryV2.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.ImportInput.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.ImportNamespace.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.ImportOrigin.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.ImportPublication.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.ImportSession.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.ImportStop.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.ImportTransition.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.InitializationKey.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.InitializationParent.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.InitializedRollback.Archive.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.InitializedRollback.Client.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.InitializedRollback.Native.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.InitializedRollback.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.Inspection.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.Installation.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.InstallationDirectories.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.InstallationNative.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.InstallationStore.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.InterruptedImport.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.InterruptedRemoval.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.KeyRecovery.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.LifecycleNative.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.Native.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.OwnerConfig.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.Pipe.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.Policy.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.Preparation.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.PreparationNative.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.ProcessKernel.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.Profile.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.Protocol.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.Provision.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.PublicationRecovery.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.RecoveryStop.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.Removal.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.RemovalArchive.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.Retirement.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.RetirementExecution.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.RetirementNative.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.RetirementStop.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.RuntimeAdmission.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.RuntimeAdmissionNative.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.RuntimeController.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.RuntimeKey.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.RuntimeKeyNative.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.Setup.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.SetupNative.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.Staging.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.State.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.StateNative.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.Supervision.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.TokenBroker.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.TokenBrokerNative.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.TransportGrant.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.WebAdmission.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.Worker.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.WorkerNative.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.WslControl.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/GatewayOwner.WslOwnership.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/HyperWatch.ServiceHost.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "services/OwnedProcess.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/access-groups.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/alert-observation.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/application-request-auth.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/ascii-json.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/auth.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/backup-service-client.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/bootstrap.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/capabilities.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/collection-identity.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/collector-service-client.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/collector-service-worker.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/collector-vault.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/collector.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/db.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/email.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/evidence-json.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/gateway-browser-bridge.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/gateway-browser-proof.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/gateway-browser-websocket.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/gateway-bundle.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/gateway-core-lifetime-channel.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/gateway-core-lifetime-peer.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/gateway-core-owner.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/gateway-current-state.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/gateway-http-boundary.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/gateway-installed-admission.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/gateway-instructions.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/gateway-linux-supervisor.py",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/gateway-local-http.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/gateway-local-tls.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/gateway-local-websocket.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/gateway-native-client.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/gateway-owner-channel-client.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/gateway-owner-identity.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/gateway-owner-recovery.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/gateway-server-binding.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/gateway-session-policy.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/gateway-session-registry.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/gateway-transport-evidence.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/gateway-tunnel-boundary.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/health.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/history-calculations.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/history-job.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/history-query.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/history.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/host-helper-operations.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/http-utils.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/lifecycle.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/log.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/maintenance-notices.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/maintenance.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/managed-gateway.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/managed-session-history.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/mock.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/notification-policy.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/permission-proof.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/privileged-action-audit.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/rdp-certificate.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/remote-access.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/routes.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/runtime-lease.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/runtime-version.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/runtime.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/secrets.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/server.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/service-health.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/service-ipc.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/smtp-policy.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/smtp.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/snapshot-evidence.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/snapshot-validation.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/system-status.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/target-transition.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/telemetry-budget.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/thresholds.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/trend-calculations.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/trend-query.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/trend-worker.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/trends-async.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/trends.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/vault-reconciliation.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "src/vendor/ws/LICENSE",
+      "ownership": "third-party",
+      "placement": "retained-upstream-or-project-license",
+      "reason": "upstream or component license/notices retained without Eric Black relabeling"
+    },
+    {
+      "path": "src/vendor/ws/SOURCE-MANIFEST.json",
+      "ownership": "third-party",
+      "placement": "retained-upstream-or-project-license",
+      "reason": "upstream or component license/notices retained without Eric Black relabeling"
+    },
+    {
+      "path": "src/vendor/ws/browser.js",
+      "ownership": "third-party",
+      "placement": "retained-upstream-or-project-license",
+      "reason": "upstream or component license/notices retained without Eric Black relabeling"
+    },
+    {
+      "path": "src/vendor/ws/index.js",
+      "ownership": "third-party",
+      "placement": "retained-upstream-or-project-license",
+      "reason": "upstream or component license/notices retained without Eric Black relabeling"
+    },
+    {
+      "path": "src/vendor/ws/lib/buffer-util.js",
+      "ownership": "third-party",
+      "placement": "retained-upstream-or-project-license",
+      "reason": "upstream or component license/notices retained without Eric Black relabeling"
+    },
+    {
+      "path": "src/vendor/ws/lib/constants.js",
+      "ownership": "third-party",
+      "placement": "retained-upstream-or-project-license",
+      "reason": "upstream or component license/notices retained without Eric Black relabeling"
+    },
+    {
+      "path": "src/vendor/ws/lib/event-target.js",
+      "ownership": "third-party",
+      "placement": "retained-upstream-or-project-license",
+      "reason": "upstream or component license/notices retained without Eric Black relabeling"
+    },
+    {
+      "path": "src/vendor/ws/lib/extension.js",
+      "ownership": "third-party",
+      "placement": "retained-upstream-or-project-license",
+      "reason": "upstream or component license/notices retained without Eric Black relabeling"
+    },
+    {
+      "path": "src/vendor/ws/lib/limiter.js",
+      "ownership": "third-party",
+      "placement": "retained-upstream-or-project-license",
+      "reason": "upstream or component license/notices retained without Eric Black relabeling"
+    },
+    {
+      "path": "src/vendor/ws/lib/permessage-deflate.js",
+      "ownership": "third-party",
+      "placement": "retained-upstream-or-project-license",
+      "reason": "upstream or component license/notices retained without Eric Black relabeling"
+    },
+    {
+      "path": "src/vendor/ws/lib/receiver.js",
+      "ownership": "third-party",
+      "placement": "retained-upstream-or-project-license",
+      "reason": "upstream or component license/notices retained without Eric Black relabeling"
+    },
+    {
+      "path": "src/vendor/ws/lib/sender.js",
+      "ownership": "third-party",
+      "placement": "retained-upstream-or-project-license",
+      "reason": "upstream or component license/notices retained without Eric Black relabeling"
+    },
+    {
+      "path": "src/vendor/ws/lib/stream.js",
+      "ownership": "third-party",
+      "placement": "retained-upstream-or-project-license",
+      "reason": "upstream or component license/notices retained without Eric Black relabeling"
+    },
+    {
+      "path": "src/vendor/ws/lib/subprotocol.js",
+      "ownership": "third-party",
+      "placement": "retained-upstream-or-project-license",
+      "reason": "upstream or component license/notices retained without Eric Black relabeling"
+    },
+    {
+      "path": "src/vendor/ws/lib/validation.js",
+      "ownership": "third-party",
+      "placement": "retained-upstream-or-project-license",
+      "reason": "upstream or component license/notices retained without Eric Black relabeling"
+    },
+    {
+      "path": "src/vendor/ws/lib/websocket-server.js",
+      "ownership": "third-party",
+      "placement": "retained-upstream-or-project-license",
+      "reason": "upstream or component license/notices retained without Eric Black relabeling"
+    },
+    {
+      "path": "src/vendor/ws/lib/websocket.js",
+      "ownership": "third-party",
+      "placement": "retained-upstream-or-project-license",
+      "reason": "upstream or component license/notices retained without Eric Black relabeling"
+    },
+    {
+      "path": "src/vendor/ws/package.json",
+      "ownership": "third-party",
+      "placement": "retained-upstream-or-project-license",
+      "reason": "upstream or component license/notices retained without Eric Black relabeling"
+    },
+    {
+      "path": "src/vendor/ws/wrapper.mjs",
+      "ownership": "third-party",
+      "placement": "retained-upstream-or-project-license",
+      "reason": "upstream or component license/notices retained without Eric Black relabeling"
+    },
+    {
+      "path": "src/workgroup-trust.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/Capture-HyperWatchSetupVisual.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/CollectorCleanupFaults.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/GatewayBundle.InstallCopy.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/GatewayBundle.Packaging.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/GatewayHost.Ipc.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/GatewayInstalledOrigin.Offline.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/GatewayOwner.Bundle.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/GatewayOwner.ChildLaunch.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/GatewayOwner.CommittedWitness.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/GatewayOwner.Completion.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/GatewayOwner.Configuration.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/GatewayOwner.ConfigurationImage.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/GatewayOwner.ConfigurationMetadata.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/GatewayOwner.ConfigurationParent.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/GatewayOwner.ConfigurationResource.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/GatewayOwner.CoreLifetimeChannel.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/GatewayOwner.CoreLifetimeWire.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/GatewayOwner.Exchange.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/GatewayOwner.HostReply.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/GatewayOwner.HostRoot.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/GatewayOwner.HostRuntime.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/GatewayOwner.ImportAttempt.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/GatewayOwner.ImportClient.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/GatewayOwner.ImportCompletion.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/GatewayOwner.ImportCoordinator.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/GatewayOwner.ImportHardening.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/GatewayOwner.ImportHistoryV2.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/GatewayOwner.ImportInput.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/GatewayOwner.ImportNamespace.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/GatewayOwner.ImportOrigin.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/GatewayOwner.ImportPublication.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/GatewayOwner.ImportStop.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/GatewayOwner.ImportTransition.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/GatewayOwner.InitializationKey.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/GatewayOwner.InitializationParent.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/GatewayOwner.InitializedRollback.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/GatewayOwner.Installation.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/GatewayOwner.InterruptedImport.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/GatewayOwner.InterruptedRemoval.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/GatewayOwner.KeyRecovery.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/GatewayOwner.Lifecycle.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/GatewayOwner.Offline.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/GatewayOwner.Preparation.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/GatewayOwner.PublicationRecovery.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/GatewayOwner.RecoveryStop.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/GatewayOwner.Retirement.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/GatewayOwner.RetirementExecution.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/GatewayOwner.RetirementNative.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/GatewayOwner.RetirementStop.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/GatewayOwner.RuntimeAdmission.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/GatewayOwner.RuntimeKey.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/GatewayOwner.Setup.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/GatewayOwner.Staging.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/GatewayOwner.TokenBroker.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/GatewayOwner.Transport.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/GatewayOwner.TransportGrant.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/GatewayOwner.WorkerForward.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/GatewayOwner.WslControl.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/GatewayPublication.Recovery.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/GatewayRecoveryLedger.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/GatewaySelection.Preparation.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/GatewaySetup.Safety.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/InstalledManifest.Copy.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/Invoke-HyperWatchGatewayLifecycleNative.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/Invoke-HyperWatchInstalledAdmissionNative.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/Invoke-HyperWatchInstalledCustodyNative.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/Invoke-HyperWatchLifecycleNative.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/Invoke-HyperWatchSelectionPublicationNative.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/Invoke-HyperWatchStateAclNative.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/Invoke-ReviewBrowser.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/OwnedProcessCleanupFaults.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/Publication.SetupArguments.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/SetupNote.Layout.cs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/StateAclIdempotence.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/Verify-BrowserEvidence.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/Verify-SetupVisualEvidence.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/Verify-Step2StandaloneEvidence.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/accepted/HyperWatch-139-Clipboard-Regression.mjs",
+      "ownership": "first-party",
+      "placement": "root-license-and-inventory",
+      "reason": "kept byte for byte, so its attribution is in this inventory; root AGPL-3.0 LICENSE applies"
+    },
+    {
+      "path": "tests/access-bootstrap-setup.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/access-error-guidance.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/access-groups-contract.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/access-member-native-binding.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/access-member-native-binding.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/access-optional-actor.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/access-optional-actor.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/account-menu.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/acl-rights-validate.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/admin-prerequisite-acl.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/admin-prerequisite-acl.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/admin-prerequisite-flow.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/admin-prerequisite-flow.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/alert-recovery-trends.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/appearance.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/auth-bootstrap-readiness.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/auth-integration.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/auth.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/benchmarks/review-history.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/browser-compositor-pixel.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/browser-provenance.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/browser/action-lifetime-cases.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/browser/appearance-case.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/browser/auth-refresh-case.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/browser/backup-feedback-case.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/browser/compositor-pixel.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/browser/connection-form-case.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/browser/dashboard-refresh-case.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/browser/devtools-port.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/browser/gateway-case.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/browser/managed-publication-case.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/browser/managed-rdp-viewer-case.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/browser/password-visual-case.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/browser/rdp-target-case.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/browser/remediation-case.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/browser/review.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/browser/source-provenance.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/clock-set-back.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/cluster-evidence-completeness.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/cluster-remote-counters.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/cluster-vhd-lookup.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/cluster-vhd-lookup.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/collection-identity-http.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/collection-identity-surrogate-validate.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/collection-identity.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/collector-cleanup-failure.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/collector-control.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/collector-csv-native.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/collector-csv-native.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/collector-identity-routing.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/collector-identity-service.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/collector-metadata.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/collector-process-budget.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/collector-production-mode.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/collector-service-routing.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/collector-signing-closure.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/collector-vault-routing.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/collector-vault-system-status.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/collector-vault.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/config-loader.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/configured-target-test-routing.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/connection-feedback.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/core-service-clean-install.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/deployment-lifecycle-validate.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/dialog-saved-state.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/email.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/failure-injection-gating.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/firewall-helper.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/fixtures/gateway-guacamole-browser-offline.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/fixtures/gateway-owner-options.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/fixtures/gateway-websocket-vendor-offline.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/fixtures/managed-publication.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/fixtures/managed-rdp-desk.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/fixtures/managed-rdp-sequences.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/fixtures/managed-rdp-workload.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/fresh-claim-sqlite-companions.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/fresh-claim-sqlite-companions.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/fresh-install-paths.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/fresh-install-paths.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/gateway-admission-wait.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/gateway-browser-bridge.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/gateway-browser-websocket.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/gateway-bundle-packaging.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/gateway-bundle.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/gateway-child-launch.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/gateway-child-launch.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/gateway-configuration-image-access.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/gateway-configuration-image-access.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/gateway-core-lifetime-channel.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/gateway-core-lifetime-helper.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/gateway-core-lifetime-peer.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/gateway-core-owner.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/gateway-current-state.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/gateway-diagnostics.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/gateway-disk-reserve.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/gateway-disk-rollback.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/gateway-guacamole-browser-vendor.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/gateway-host-ipc.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/gateway-host-reply.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/gateway-host-root.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/gateway-http-boundary.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/gateway-installed-admission.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/gateway-installed-origin.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/gateway-installer-ui.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/gateway-interrupted-repair.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/gateway-interrupted-repair.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/gateway-local-http.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/gateway-local-tls.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/gateway-local-websocket.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/gateway-maintenance-inspection.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/gateway-maintenance-stopped.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/gateway-native-client.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/gateway-owner-admission.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/gateway-owner-channel-client.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/gateway-owner-forward-fence.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/gateway-owner-identity.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/gateway-owner-package-validate.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/gateway-owner-recovery.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/gateway-payload.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/gateway-preparation.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/gateway-preparation.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/gateway-publication-recovery.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/gateway-recovery-ledger.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/gateway-removal-request.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/gateway-runtime-core-fence.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/gateway-selection-preparation.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/gateway-selection-replace.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/gateway-server-binding.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/gateway-session-load.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/gateway-session-policy.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/gateway-session-registry.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/gateway-setup-policy.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/gateway-setup-safety.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/gateway-setup.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/gateway-transport-evidence.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/gateway-tunnel-boundary.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/gateway-websocket-vendor.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/gateway-worker-forward-fence.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/gateway_tls_image_fixture.py",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/gateway_tls_policy_cases.py",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/health.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/helpers/Assert-RestoredSecret.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/helpers/Assert-TestTaskOwnership.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/helpers/Native-IisRollbackFixture.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/helpers/Native-ServiceFixture.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/helpers/Read-QualificationAssembly.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/helpers/Service-LogonFixture.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/helpers/authenticated-ipc.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/helpers/checkpoint-offline-database.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/helpers/collection-control.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/helpers/controlled-smoke-server.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/helpers/pairing-gateway.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/helpers/remediation-client.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/helpers/security-identity.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/helpers/windows-powershell-env.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/history-lifecycle.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/history.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/host-helper-failure-diagnostic.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/host-helper-failure-diagnostic.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/host-helper-loop.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/host-helper-operations.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/hw16-passthrough-disk.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/hypervisor-launch-gate.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/identity-helper-restart.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/identity-helper-restart.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/identity-state-json-array.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/identity-state-json-array.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/iis-auth-bridge-current-access.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/iis-auth-bridge-current-access.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/iis-auth-bridge-validate.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/iis-download-body-timeout.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/iis-download-body-timeout.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/iis-prerequisite-restart.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/iis-prerequisite-restart.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/iis-sni-ledger-failure.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/iis-sni-ledger-failure.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/iis-sni-transaction-ownership.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/iis-sni-transaction-ownership.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/iis-step1-topology-validate.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/installed-manifest-copy.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/lifecycle-core-restart.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/lifecycle-core-restart.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/lifecycle-failure-paths.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/lifecycle-harness.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/lifecycle-harness.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/lifecycle.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/local-validation-profile.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/local-validation-profile.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/local-validation-runner.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/local-validation-state.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/log-acl-policy.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/log-acl-policy.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/log.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/maintenance-notices.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/maintenance-restart.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/maintenance-state.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/maintenance-upgrade.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/maintenance.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/managed-gateway-routes.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/managed-gateway.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/managed-rdp-account-cleanup.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/managed-rdp-clipboard-accepted.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/managed-rdp-clipboard-findings.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/managed-rdp-clipboard-native.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/managed-rdp-clipboard-order.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/managed-rdp-clipboard-ordinary.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/managed-rdp-clipboard-sequences.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/managed-rdp-clipboard.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/managed-rdp-control.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/managed-rdp-credential-socket.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/managed-rdp-launch-ui.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/managed-rdp-launch.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/managed-rdp-publication.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/managed-rdp-sequences.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/managed-rdp-static.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/managed-rdp-timers.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/managed-rdp-tunnel.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/managed-rdp-viewer.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/managed-session-history.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/mock-identity.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/monitoring-truth.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/native-collection-identity-surrogate.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/native-deployment-lifecycle.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/native-fixture-arguments.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/non-english-text.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/notification-policy.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/notifications.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/offline-service-runtime.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/owned-validation-process.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/powershell-validate.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/privileged-action-audit.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/public-distribution-policy.py",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/publication-origin-offline.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/publication-origin.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/publication-setup-arguments.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/rdp-certificate.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/release-archive.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/release-archive.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/release-package-validate.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/release-signing-validate.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/remediation-evidence.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/remediation-runtime.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/remediation-streams.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/remediation-vault-races.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/remote-access-isolation.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/remote-access-ui.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/remote-access.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/repair-iis-ownership.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/repair-iis-ownership.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/repair-missing-files.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/reproducible-package-policy.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/reproducible-package-policy.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/restore-activation-failure.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/restore-after-failed-restore.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/restore-gateway-removed.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/retained-failed-install.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/retained-failed-install.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/retired-runtime-validate.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/retired-runtime.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/review-ad-group-json.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/review-ad-group-json.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/review-alert-recovery.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/review-auth-refresh.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/review-boundaries.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/review-browser-bootstrap.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/review-data.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/review-dialog-lifetime.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/review-history-benchmark-cli.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/review-history-benchmark.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/review-history-projection.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/review-history-read-budget.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/review-http.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/review-iis-publishing-config.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/review-notification-closure.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/review-offline.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/review-offline.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/review-powershell-tree.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/review-rdp-evidence.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/review-rdp-http.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/review-refresh-lifetime.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/review-restore-source.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/review-restore-source.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/review-route-state-races.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/review-test-host.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/review-test-host.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/review-trends.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/review-vm-identity.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/review-vm-identity.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/runtime-lease-singleton.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/runtime-version.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/safe-export.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/scale.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/security-access-ledger.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/security-collector-token.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/security-helper-payload.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/security-identity-routes.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/security-ipc.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/security-module-composition.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/security-protected-state.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/security-protected-state.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/security-repair-execution.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/security-runtime-owner.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/security-trustedhosts-recovery.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/server-config.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/service-foundation-validate.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/service-health.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/service-host-contract.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/service-host.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/service-imagepath-ownership.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/service-ipc-contract.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/service-ipc-live-validate.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/service-ipc.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/service-native-sc-args.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/service-powershell-automatic-variable.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/service-repair-runtime.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/service-uninstall-runtime.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/setup-assessment-lifetime.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/setup-brand-icon.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/setup-brand-icon.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/setup-certificate-admission.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/setup-certificate-admission.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/setup-certificate-assessment.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/setup-cleanup.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/setup-cleanup.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/setup-download-progress.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/setup-encoding.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/setup-encoding.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/setup-failed-restore-services.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/setup-failed-restore-services.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/setup-generated-certificate.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/setup-maintenance-recovery.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/setup-native-dpi.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/setup-native-dpi.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/setup-note-layout.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/setup-restart-gate.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/setup-retry-and-offline-folder.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/setup-staged-gateway-uninstall.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/setup-upgrade-access-state.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/setup-websocket-prerequisite.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/smoke.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/smtp-session-redaction.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/smtp.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/source-attribution.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/standalone-remote-serialization.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/standalone-remote-serialization.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/standalone-remote-session.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/standalone.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/state-acl-idempotence.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/state.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/step1-auth-branding.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/step12-access-contract.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/step12-browser-integrity.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/step12-connections-secrets.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/step12-desktop-shortcut.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/step12-iis-auto-prereq.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/step12-poc-install-certificate.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/step12-production-firewall.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/step12-readiness.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/step2-capabilities-auth.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/step2-environment-model.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/step2-live-cluster.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/step2-live-standalone.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/step2-live-standalone.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/step2-setup-lifecycle-validate.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/step2-standalone-probe-contract.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/step2-standalone-remote-access.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/step2-transition.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/system-admin.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/target-stored-auth-routes.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/telemetry-budget.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/test_gateway_build.py",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/test_gateway_composition.py",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/test_gateway_initialize.py",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/test_gateway_protocol_interop.py",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/test_gateway_supervisor.py",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/test_gateway_tls_custody.py",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/test_prepare_source_delivery.py",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/thresholds.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/tls-fixture.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/trends.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/trusted-hosts-contract.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/ui-render.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/ui-request-deadline.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/ui.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/unattended-clean-install-refusal.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/unattended-setup-native.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/unattended-setup-policy.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/unattended-setup.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/unfinished-uninstall.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/unfinished-uninstall.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/uninstall-package-identity-validate.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/verify-packaged-gateway-metadata.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/workgroup-trust.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/wsl-prerequisites.ps1",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "tests/wsl-prerequisites.test.mjs",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "verification/gateway-build/Dockerfile",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "verification/gateway-build/apt-evidence.py",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "verification/gateway-build/assemble.py",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "verification/gateway-build/build.py",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "verification/gateway-build/clipboard-reports.patch",
+      "ownership": "third-party-derivative",
+      "placement": "retained-upstream-or-project-license",
+      "reason": "upstream Apache-2.0 patch context retained; first-party modifications described separately"
+    },
+    {
+      "path": "verification/gateway-build/compile-smoke-probe.py",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "verification/gateway-build/compile-tls.py",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "verification/gateway-build/network-proof.py",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "verification/gateway-build/rdp-compat.patch",
+      "ownership": "third-party-derivative",
+      "placement": "retained-upstream-or-project-license",
+      "reason": "upstream Apache-2.0 patch context retained; first-party modifications described separately"
+    },
+    {
+      "path": "verification/gateway-build/smoke.py",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "verification/gateway-build/tls-smoke/Bootstrap.java",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "verification/gateway-build/tls-smoke/ipc-eof-policy.c",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "verification/gateway-build/tls-smoke/select-policy.c",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "verification/gateway-build/tls/EngineValve.java",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "verification/gateway-build/tls/TlsBootstrap.java",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "verification/gateway-build/tls/WebAdmission.java",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "verification/gateway-build/tls/gateway-initialize-tls.c",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "verification/gateway-build/tls/gateway-tls-deadline.h",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "verification/gateway-build/tls/hyperwatch-guacd-mutual-tls.patch",
+      "ownership": "third-party-derivative",
+      "placement": "retained-upstream-or-project-license",
+      "reason": "upstream Apache-2.0 patch context retained; first-party modifications described separately"
+    },
+    {
+      "path": "verification/gateway-build/tls/tls-initialize-effects.h",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "verification/gateway-build/tls/tls-initialize-journal.h",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "verification/gateway-build/tls_image_policy.py",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "verification/gateway-build/transfer-limits.patch",
+      "ownership": "third-party-derivative",
+      "placement": "retained-upstream-or-project-license",
+      "reason": "upstream Apache-2.0 patch context retained; first-party modifications described separately"
+    },
+    {
+      "path": "verification/gateway-build/transfer-smoke/clipboard-reports.c",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "verification/gateway-build/transfer-smoke/converter.c",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "verification/gateway-build/transfer-smoke/limits.h",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "verification/gateway-build/transfer-smoke/print-limits.c",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "verification/gateway-build/transfer-smoke/run.sh",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "verification/gateway-build/transfer-smoke/storage-limits.c",
+      "ownership": "first-party",
+      "placement": "inline",
+      "reason": "inline source header",
+      "header": "present"
+    },
+    {
+      "path": "verification/gateway-build/upstream-lock.json",
+      "ownership": "first-party",
+      "placement": "root-license-and-inventory",
+      "reason": "format prohibits comments; root AGPL-3.0 LICENSE and attribution inventory"
+    }
+  ],
+  "generatedAttribution": [
+    {
+      "paths": [
+        "PACKAGE-MANIFEST.json",
+        "gateway-bundle/MANAGED-GATEWAY-BUNDLE.json",
+        "gateway-bundle/dependency-inventory.json"
+      ],
+      "placement": "root LICENSE and this inventory",
+      "reason": "generated JSON cannot contain comments"
+    },
+    {
+      "paths": [
+        "HyperWatch.PackageTrust.ps1"
+      ],
+      "placement": "inline PowerShell copyright/SPDX header"
+    },
+    {
+      "paths": [
+        "HyperWatch-Setup.exe",
+        "iis/bin/HyperWatch.WindowsAuthBridge.dll",
+        "runtime/service/HyperWatch.ServiceHost.exe",
+        "runtime/service/HyperWatch.CollectorProcess.dll",
+        "runtime/service/HyperWatch.GatewayOwner.dll",
+        "runtime/service/HyperWatch.GatewayBundleInspector.exe",
+        "runtime/service/HyperWatch.GatewayConfigurationHelper.exe"
+      ],
+      "placement": "root LICENSE; attribution remains on original first-party compiler inputs",
+      "reason": "compiled binary format"
+    },
+    {
+      "paths": [
+        "gateway-bundle/gateway-supervisor.py",
+        "rootfs:opt/hyperwatch-gateway/gateway-supervisor.py"
+      ],
+      "placement": "inline Python header inherited from original source"
+    },
+    {
+      "paths": [
+        "rootfs:generated configuration and resource metadata"
+      ],
+      "placement": "root LICENSE and this inventory; original generator source carries inline header",
+      "reason": "generated data is not independently authored executable source; preserve fixed-format custody contracts"
+    }
+  ]
+}

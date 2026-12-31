@@ -1,0 +1,10 @@
+<!-- Copyright (c) 2026 Eric Black
+     SPDX-License-Identifier: AGPL-3.0-only -->
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title desc">
+  <title id="title">HyperWatch</title>
+  <desc id="desc">Three stacked geometric layers in HyperWatch blue and navy.</desc>
+  <path fill="#0b3a63" d="M32 34 58 46 32 58 6 46Z"/>
+  <path fill="#1769aa" d="M32 19 58 31 32 43 6 31Z"/>
+  <path fill="#1479e8" d="M32 4 58 16 32 28 6 16Z"/>
+</svg>

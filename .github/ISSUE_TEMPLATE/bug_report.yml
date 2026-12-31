@@ -1,0 +1,53 @@
+# Copyright (c) 2026 Eric Black
+# SPDX-License-Identifier: AGPL-3.0-only
+
+name: Bug report
+description: Report a reproducible HyperWatch defect
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This page is public. Do not report security problems here. Send them to contact@anystackarchitect.com, as SECURITY.md says.
+  - type: input
+    id: version
+    attributes:
+      label: HyperWatch version
+      placeholder: 1.3.9
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Windows version of the management server and of the hosts, standalone or cluster, gateway choice in Setup, browser. Leave out real names and addresses.
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: What happened?
+      description: What did HyperWatch do, and what did you expect? Give the exact message.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Reproduction steps
+      description: The shortest list of steps that shows the problem.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Log lines or screenshots
+      description: Only the lines that matter. Remove passwords, names of customers, people and servers, addresses and private paths.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you send it
+      options:
+        - label: I searched existing issues for the same problem.
+          required: true
+        - label: I removed passwords and private data.
+          required: true

@@ -1,0 +1,507 @@
+--- a/src/protocols/rdp/channels/cliprdr.c
++++ b/src/protocols/rdp/channels/cliprdr.c
+@@ -30,12 +30,16 @@
+ #include <freerdp/freerdp.h>
+ #include <guacamole/client.h>
+ #include <guacamole/mem.h>
++#include <guacamole/protocol.h>
++#include <guacamole/socket.h>
+ #include <guacamole/stream.h>
+ #include <guacamole/user.h>
+ #include <winpr/wtsapi.h>
+ #include <winpr/wtypes.h>
+ 
+ #include <assert.h>
++#include <pthread.h>
++#include <stdio.h>
+ #include <stdlib.h>
+ #include <string.h>
+ 
+@@ -54,6 +58,76 @@
+ #endif
+ 
+ /**
++ * Callback for guac_client_foreach_user() which sends one message about the
++ * clipboard to the given user.
++ *
++ * @param user
++ *     The user to send the message to.
++ *
++ * @param data
++ *     The message, as a null-terminated string.
++ *
++ * @return
++ *     Always NULL.
++ */
++static void* guac_rdp_clipboard_notify_user(guac_user* user, void* data) {
++
++    const char* message = (const char*) data;
++
++    /* Without a free stream the message is lost. The user waits for it for a
++     * limited time, and then treats the text as not taken over. */
++    guac_stream* stream = guac_user_alloc_stream(user);
++    if (stream == NULL) {
++        guac_user_log(user, GUAC_LOG_WARNING, "No stream left for a message "
++                "about the clipboard.");
++        return NULL;
++    }
++
++    guac_protocol_send_clipboard(user->socket, stream,
++            GUAC_RDP_CLIPBOARD_MESSAGE_MIMETYPE);
++    guac_protocol_send_blob(user->socket, stream, message, strlen(message));
++    guac_protocol_send_end(user->socket, stream);
++    guac_socket_flush(user->socket);
++    guac_user_free_stream(user, stream);
++
++    return NULL;
++
++}
++
++/**
++ * Sends a message about the clipboard to all users. See
++ * GUAC_RDP_CLIPBOARD_MESSAGE_MIMETYPE.
++ *
++ * @param clipboard
++ *     The clipboard that the message is about.
++ *
++ * @param event
++ *     The word that says what happened.
++ *
++ * @param offer
++ *     The number of the text that the message is about.
++ *
++ * @param copies
++ *     The number of the last copy on the RDP server, or zero if the message
++ *     does not tell it.
++ */
++static void guac_rdp_clipboard_notify(guac_rdp_clipboard* clipboard,
++        const char* event, unsigned int offer, unsigned int copies) {
++
++    char message[48];
++
++    /* Also tells which copy on the RDP server was the last one until then */
++    if (copies != 0)
++        snprintf(message, sizeof(message), "%s %u %u", event, offer, copies);
++    else
++        snprintf(message, sizeof(message), "%s %u", event, offer);
++
++    guac_client_foreach_user(clipboard->client,
++            guac_rdp_clipboard_notify_user, message);
++
++}
++
++/**
+  * Sends a Format List PDU to the RDP server containing the formats of
+  * clipboard data supported. This PDU is used both to indicate the general
+  * clipboard formats supported at the begining of an RDP session and to inform
+@@ -186,6 +260,13 @@
+     if (status != CHANNEL_RC_OK)
+         return status;
+ 
++    /* From now on the RDP server answers each announcement, beginning with the
++     * one below */
++    pthread_mutex_lock(&(clipboard->lock));
++    clipboard->ready = 1;
++    clipboard->unanswered = 1;
++    pthread_mutex_unlock(&(clipboard->lock));
++
+     /* ... and supported format list */
+     return guac_rdp_cliprdr_send_format_list(cliprdr);
+ 
+@@ -303,6 +384,20 @@
+ 
+     guac_client_log(client, GUAC_LOG_TRACE, "CLIPRDR: Received format list.");
+ 
++    /* A text of the user that is not answered yet will take the place of what
++     * was copied */
++    pthread_mutex_lock(&(clipboard->lock));
++    unsigned int offer = clipboard->offers > clipboard->unanswered
++        ? clipboard->offers - clipboard->unanswered : 0;
++    clipboard->copied_last = clipboard->unanswered == 0;
++    unsigned int copies = ++clipboard->copies;
++    guac_common_clipboard_reset(clipboard->received, "text/plain");
++    pthread_mutex_unlock(&(clipboard->lock));
++
++    /* The user learns this also if the data is of an unsupported type, is too
++     * long or must not leave the RDP server */
++    guac_rdp_clipboard_notify(clipboard, "copied", offer, copies);
++
+     CLIPRDR_FORMAT_LIST_RESPONSE format_list_response = {
+ #ifdef HAVE_CLIPRDR_HEADER
+         .common = {
+@@ -318,6 +413,9 @@
+     cliprdr->ClientFormatListResponse(cliprdr, &format_list_response);
+     pthread_mutex_unlock(&(rdp_client->message_lock));
+ 
++    /* Data that was requested before is older than this copy */
++    clipboard->requested_format = 0;
++
+     /* Prefer Unicode (in this case, UTF-16) */
+     if (guac_rdp_cliprdr_format_supported(format_list, CF_UNICODETEXT))
+         return guac_rdp_cliprdr_send_format_data_request(cliprdr, CF_UNICODETEXT);
+@@ -336,6 +434,69 @@
+ }
+ 
+ /**
++ * Callback invoked by the FreeRDP CLIPRDR plugin for received Format List
++ * Response PDUs. The Format List Response PDU is sent by the RDP server to
++ * answer a Format List PDU, and says whether its clipboard was updated.
++ *
++ * @param cliprdr
++ *     The CliprdrClientContext structure used by FreeRDP to handle the CLIPRDR
++ *     channel for the current RDP session.
++ *
++ * @param format_list_response
++ *     The CLIPRDR_FORMAT_LIST_RESPONSE structure representing the Format List
++ *     Response PDU that was received.
++ *
++ * @return
++ *     CHANNEL_RC_OK (zero) if the PDU was handled successfully, an error code
++ *     (non-zero) otherwise.
++ */
++static UINT guac_rdp_cliprdr_format_list_response(CliprdrClientContext* cliprdr,
++        CLIPRDR_CONST CLIPRDR_FORMAT_LIST_RESPONSE* format_list_response) {
++
++    /* FreeRDP-specific handlers for CLIPRDR are not assigned, and thus not
++     * callable, until after the relevant guac_rdp_clipboard structure is
++     * allocated and associated with the CliprdrClientContext */
++    guac_rdp_clipboard* clipboard = (guac_rdp_clipboard*) cliprdr->custom;
++    assert(clipboard != NULL);
++
++    guac_client_log(clipboard->client, GUAC_LOG_TRACE, "CLIPRDR: Received "
++            "format list response.");
++
++    #ifdef HAVE_CLIPRDR_HEADER
++    int flags = format_list_response->common.msgFlags;
++    #else
++    int flags = format_list_response->msgFlags;
++    #endif
++
++    pthread_mutex_lock(&(clipboard->lock));
++
++    /* Ignore an answer that no announcement is waiting for */
++    if (clipboard->unanswered == 0) {
++        pthread_mutex_unlock(&(clipboard->lock));
++        return CHANNEL_RC_OK;
++    }
++
++    /* The RDP server answers the announcements in their order */
++    unsigned int offer = clipboard->offers - --clipboard->unanswered;
++    int taken = (flags & CB_RESPONSE_OK) != 0;
++
++    /* A text that the RDP server took has replaced everything that was copied
++     * there before. If it refused the last text, the last copy is still there,
++     * unless an earlier text has replaced it. */
++    if (!taken && clipboard->unanswered == 0)
++        clipboard->copied_last = clipboard->copies != clipboard->replaced;
++    else if (taken && !clipboard->copied_last)
++        clipboard->replaced = clipboard->copies;
++
++    pthread_mutex_unlock(&(clipboard->lock));
++
++    guac_rdp_clipboard_notify(clipboard, taken ? "taken" : "refused", offer, 0);
++
++    return CHANNEL_RC_OK;
++
++}
++
++/**
+  * Callback invoked by the FreeRDP CLIPRDR plugin for received Format Data
+  * Request PDUs. The Format Data Request PDU is sent by the RDP server when
+  * requesting that clipboard data be sent, in response to a received Format
+@@ -370,7 +531,6 @@
+     guac_client_log(client, GUAC_LOG_TRACE, "CLIPRDR: Received format data request.");
+ 
+     guac_iconv_write* remote_writer;
+-    const char* input = clipboard->clipboard->buffer;
+     char* output = guac_mem_alloc(GUAC_COMMON_CLIPBOARD_MAX_LENGTH);
+ 
+     /* Map requested clipboard format to a guac_iconv writer */
+@@ -401,8 +561,19 @@
+      * requested */
+     BYTE* start = (BYTE*) output;
+     guac_iconv_read* local_reader = settings->normalize_clipboard ? GUAC_READ_UTF8_NORMALIZED : GUAC_READ_UTF8;
+-    guac_iconv(local_reader, &input, clipboard->clipboard->length,
++
++    pthread_mutex_lock(&(clipboard->lock));
++    unsigned int offer = clipboard->offers;
++
++    /* If clipboard redirection started again on the RDP server, the last
++     * announcement stands for what was copied there before */
++    guac_common_clipboard* contents = clipboard->copied_last
++        ? clipboard->received : clipboard->clipboard;
++
++    const char* input = contents->buffer;
++    guac_iconv(local_reader, &input, contents->length,
+             remote_writer, &output, GUAC_COMMON_CLIPBOARD_MAX_LENGTH);
++    pthread_mutex_unlock(&(clipboard->lock));
+ 
+     CLIPRDR_FORMAT_DATA_RESPONSE data_response = {
+         .requestedFormatData = (BYTE*) start,
+@@ -424,6 +595,9 @@
+     UINT result = cliprdr->ClientFormatDataResponse(cliprdr, &data_response);
+     pthread_mutex_unlock(&(rdp_client->message_lock));
+ 
++    if (result == CHANNEL_RC_OK)
++        guac_rdp_clipboard_notify(clipboard, "fetched", offer, 0);
++
+     guac_mem_free(start);
+     return result;
+ 
+@@ -514,9 +688,12 @@
+     if (guac_iconv(remote_reader, &input, data_len,
+             GUAC_WRITE_UTF8, &output, sizeof(received_data))) {
+         int length = strnlen(received_data, sizeof(received_data));
+-        guac_common_clipboard_reset(clipboard->clipboard, "text/plain");
+-        guac_common_clipboard_append(clipboard->clipboard, received_data, length);
+-        guac_common_clipboard_send(clipboard->clipboard, client);
++        guac_common_clipboard_reset(clipboard->received, "text/plain");
++        guac_common_clipboard_append(clipboard->received, received_data, length);
++        guac_common_clipboard_send(clipboard->received, client);
++
++        /* The RDP server gets it back with a terminator, like each text */
++        guac_common_clipboard_append(clipboard->received, "", 1);
+     }
+ 
+     return CHANNEL_RC_OK;
+@@ -568,6 +745,7 @@
+ 
+     cliprdr->MonitorReady = guac_rdp_cliprdr_monitor_ready;
+     cliprdr->ServerFormatList = guac_rdp_cliprdr_format_list;
++    cliprdr->ServerFormatListResponse = guac_rdp_cliprdr_format_list_response;
+     cliprdr->ServerFormatDataRequest = guac_rdp_cliprdr_format_data_request;
+     cliprdr->ServerFormatDataResponse = guac_rdp_cliprdr_format_data_response;
+ 
+@@ -611,7 +789,10 @@
+         return;
+ 
+     /* Channel is no longer connected */
++    pthread_mutex_lock(&(clipboard->lock));
+     clipboard->cliprdr = NULL;
++    clipboard->ready = 0;
++    pthread_mutex_unlock(&(clipboard->lock));
+ 
+     guac_client_log(client, GUAC_LOG_DEBUG, "CLIPRDR (clipboard redirection) "
+             "channel disconnected.");
+@@ -624,7 +805,10 @@
+     guac_rdp_clipboard* clipboard = guac_mem_zalloc(sizeof(guac_rdp_clipboard));
+     clipboard->client = client;
+     clipboard->clipboard = guac_common_clipboard_alloc();
++    clipboard->incoming = guac_common_clipboard_alloc();
++    clipboard->received = guac_common_clipboard_alloc();
+     clipboard->requested_format = CF_TEXT;
++    pthread_mutex_init(&(clipboard->lock), NULL);
+ 
+     return clipboard;
+ 
+@@ -664,6 +848,9 @@
+         return;
+ 
+     /* Free clipboard and underlying storage */
++    pthread_mutex_destroy(&(clipboard->lock));
++    guac_common_clipboard_free(clipboard->received);
++    guac_common_clipboard_free(clipboard->incoming);
+     guac_common_clipboard_free(clipboard->clipboard);
+     guac_mem_free(clipboard);
+ 
+@@ -686,9 +873,16 @@
+     stream->blob_handler = guac_rdp_clipboard_blob_handler;
+     stream->end_handler = guac_rdp_clipboard_end_handler;
+ 
+-    /* Clear any current contents, assigning the mimetype the data which will
+-     * be received */
+-    guac_common_clipboard_reset(clipboard->clipboard, mimetype);
++    /* The user says which copy on the RDP server was the last known one, or
++     * nothing if there was none */
++    const char* known = strstr(mimetype, GUAC_RDP_CLIPBOARD_COPIES_PARAMETER);
++    pthread_mutex_lock(&(clipboard->lock));
++    clipboard->known_copies = known == NULL ? 0 : (unsigned int) strtoul(
++            known + strlen(GUAC_RDP_CLIPBOARD_COPIES_PARAMETER), NULL, 10);
++    pthread_mutex_unlock(&(clipboard->lock));
++
++    /* The last text stays until the new data is complete */
++    guac_common_clipboard_reset(clipboard->incoming, "text/plain");
+     return 0;
+ 
+ }
+@@ -705,8 +899,8 @@
+     if (clipboard == NULL)
+         return 0;
+ 
+-    /* Append received data to current clipboard contents */
+-    guac_common_clipboard_append(clipboard->clipboard, (char*) data, length);
++    /* Append received data to what the user has sent before */
++    guac_common_clipboard_append(clipboard->incoming, (char*) data, length);
+     return 0;
+ 
+ }
+@@ -723,18 +917,44 @@
+         return 0;
+ 
+     /* Terminate clipboard data with NULL */
+-    guac_common_clipboard_append(clipboard->clipboard, "", 1);
++    guac_common_clipboard_append(clipboard->incoming, "", 1);
++
++    pthread_mutex_lock(&(clipboard->lock));
++
++    /* Something was copied on the RDP server, and the user did not know that
++     * yet when sending this text. It must not take the place of that copy. */
++    if (clipboard->copied_last && clipboard->copies > clipboard->known_copies) {
++        unsigned int crossed = ++clipboard->offers, copies = clipboard->copies;
++        pthread_mutex_unlock(&(clipboard->lock));
++        guac_rdp_clipboard_notify(clipboard, "crossed", crossed, copies);
++        return 0;
++    }
++
++    /* The new data is complete and takes the place of the last text */
++    guac_common_clipboard* complete = clipboard->incoming;
++    clipboard->incoming = clipboard->clipboard;
++    clipboard->clipboard = complete;
++    clipboard->copied_last = 0;
++    unsigned int offer = ++clipboard->offers;
++    CliprdrClientContext* cliprdr = clipboard->ready ? clipboard->cliprdr : NULL;
++    if (cliprdr != NULL)
++        clipboard->unanswered++;
++    pthread_mutex_unlock(&(clipboard->lock));
+ 
+     /* Notify RDP server of new data, if connected */
+-    if (clipboard->cliprdr != NULL) {
++    if (cliprdr != NULL) {
+         guac_client_log(client, GUAC_LOG_DEBUG, "Clipboard data received. "
+                 "Reporting availability of clipboard data to RDP server.");
+-        guac_rdp_cliprdr_send_format_list(clipboard->cliprdr);
++        guac_rdp_cliprdr_send_format_list(cliprdr);
+     }
+-    else
++
++    /* The RDP server gets the data as soon as it is ready */
++    else {
+         guac_client_log(client, GUAC_LOG_DEBUG, "Clipboard data has been "
+                 "received, but cannot be sent to the RDP server because the "
+                 "CLIPRDR channel is not yet connected.");
++        guac_rdp_clipboard_notify(clipboard, "waiting", offer, 0);
++    }
+ 
+     return 0;
+ 
+--- a/src/protocols/rdp/channels/cliprdr.h
++++ b/src/protocols/rdp/channels/cliprdr.h
+@@ -26,10 +26,47 @@
+ #include <freerdp/freerdp.h>
+ #include <guacamole/client.h>
+ #include <guacamole/user.h>
++#include <pthread.h>
+ #include <winpr/stream.h>
+ #include <winpr/wtypes.h>
+ 
+ /**
++ * The mimetype of the short messages about the clipboard that are sent to the
++ * user. Each one is a word and one or two numbers, and never has any copied
++ * text. The first number counts the texts which the user has sent completely
++ * since the connection began:
++ *
++ * "waiting": The text cannot be announced yet, because clipboard redirection
++ * is not ready on the RDP server. It is announced as soon as that is ready.
++ *
++ * "taken": The RDP server confirmed the announced text. Windows does so also
++ * for a text that it ignores, right after an application there has pasted.
++ *
++ * "refused": The RDP server answered that it did not take over the text.
++ *
++ * "fetched": The RDP server asked for the text and got it. Windows does so when
++ * an application pastes, and only once for each text.
++ *
++ * "copied": Something was copied on the RDP server. It takes the place of the
++ * text with this number and of all before it. A text with a higher number was
++ * still on its way and takes the place of what was copied. This is sent for
++ * every type of data, also if the data itself is not sent to the user. A second
++ * number counts these copies.
++ *
++ * "crossed": Something was copied on the RDP server, and the user did not know
++ * that yet when sending this text. The text was not announced, and what was
++ * copied is still there. The second number is that of the last copy.
++ */
++#define GUAC_RDP_CLIPBOARD_MESSAGE_MIMETYPE "application/vnd.hyperwatch.clipboard"
++
++/**
++ * The part of the mimetype of a text of the user that is followed by the number
++ * of the last copy on the RDP server which the user knew when sending the text.
++ * It is missing if the user knew none.
++ */
++#define GUAC_RDP_CLIPBOARD_COPIES_PARAMETER ";copies="
++
++/**
+  * RDP clipboard, leveraging the "CLIPRDR" channel.
+  */
+ typedef struct guac_rdp_clipboard {
+@@ -47,11 +84,69 @@
+     CliprdrClientContext* cliprdr;
+ 
+     /**
+-     * The current clipboard contents.
++     * The last complete text of the user, as the RDP server gets it when it
++     * asks for it.
+      */
+     guac_common_clipboard* clipboard;
+ 
+     /**
++     * The text that the user is sending. It takes the place of the last text
++     * when it is complete, because the RDP server can ask for that one at any
++     * time.
++     */
++    guac_common_clipboard* incoming;
++
++    /**
++     * The text that was copied last on the RDP server, or nothing if that was
++     * no text.
++     */
++    guac_common_clipboard* received;
++
++    /**
++     * Lock for the texts above and for everything below.
++     */
++    pthread_mutex_t lock;
++
++    /**
++     * Non-zero if the RDP server is ready for clipboard redirection.
++     */
++    int ready;
++
++    /**
++     * The number of texts which the user has sent completely.
++     */
++    unsigned int offers;
++
++    /**
++     * The number of those texts which were announced and are not answered yet.
++     * They are the last ones.
++     */
++    unsigned int unanswered;
++
++    /**
++     * Non-zero if something was copied on the RDP server after it had answered
++     * the last text of the user, and is therefore newer than that text, or if
++     * the RDP server refused that text and still has what was copied before.
++     */
++    int copied_last;
++
++    /**
++     * How often something was copied on the RDP server.
++     */
++    unsigned int copies;
++
++    /**
++     * The number of the last copy that a text of the user has replaced.
++     */
++    unsigned int replaced;
++
++    /**
++     * The number of the last copy that the user knew when starting to send the
++     * incoming text, or zero.
++     */
++    unsigned int known_copies;
++
++    /**
+      * The format of the clipboard which was requested. Data received from
+      * the RDP server should conform to this format. This will be one of
+      * several legal clipboard format values defined within FreeRDP's WinPR

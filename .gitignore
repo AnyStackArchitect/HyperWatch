@@ -1,0 +1,22 @@
+# Copyright (c) 2026 Eric Black
+# SPDX-License-Identifier: AGPL-3.0-only
+
+data/*
+!data/.gitkeep
+config/hyperwatch.env.ps1
+artifacts/
+node_modules/
+__pycache__/
+*.py[cod]
+*.log
+*.db
+*.sqlite
+*.sqlite3
+*.zip
+*.pfx
+*.p12
+*.pem
+*.key
+.env
+.DS_Store
+Thumbs.db

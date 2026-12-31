@@ -1,0 +1,34 @@
+# Copyright (c) 2026 Eric Black
+# SPDX-License-Identifier: AGPL-3.0-only
+
+name: Feature request
+description: Propose a focused HyperWatch enhancement
+title: "[Feature]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        HyperWatch reads and shows. It does not create, move, configure or patch anything, and does not run commands on hosts.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem to solve
+      description: What can you not do or see today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: What should HyperWatch do?
+    validations:
+      required: true
+  - type: textarea
+    id: boundaries
+    attributes:
+      label: Effect on security
+      description: Does it need more rights, another network connection or new stored data?
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered

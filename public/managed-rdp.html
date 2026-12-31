@@ -1,0 +1,48 @@
+<!doctype html>
+<!-- Copyright (c) 2026 Eric Black
+     SPDX-License-Identifier: AGPL-3.0-only -->
+
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f4f6f8">
+  <title>Remote desktop · HyperWatch</title>
+  <script src="assets/appearance.js"></script>
+  <link rel="icon" type="image/svg+xml" href="assets/hyperwatch-mark.svg">
+  <link rel="stylesheet" href="managed-rdp.css">
+  <script defer src="vendor/guacamole/guacamole-common-1.6.0.min.js"></script>
+  <script type="module" src="managed-rdp-page.js"></script>
+</head>
+<body>
+  <header>
+    <a href="/" target="_blank" rel="noopener">HyperWatch</a>
+    <h1 id="desktop-name">Remote desktop</h1>
+    <span id="desktop-status" role="status" aria-live="polite">Preparing</span>
+    <span id="desktop-transfer" role="status" aria-live="polite"></span>
+    <button id="desktop-send-text" type="button" title="Ctrl+V pastes text that you copied on this computer by itself. Select this first if you want to paste it with the mouse, or if something else was copied on the remote desktop since." hidden>Send copied text</button>
+    <button id="desktop-upload" type="button" hidden>Upload file</button>
+    <progress id="desktop-transfer-bar" max="100" value="0" hidden aria-label="Upload progress"></progress>
+    <input id="desktop-upload-file" type="file" multiple hidden aria-hidden="true" tabindex="-1">
+    <button id="desktop-escape" type="button" disabled>Send Escape</button>
+    <button id="desktop-disconnect" type="button">Disconnect</button>
+  </header>
+  <div class="input-help" id="input-help-bar"><p id="input-help">Click the desktop to use the keyboard. Press Ctrl+Alt+Shift to release it.<span id="clipboard-help" hidden> Ctrl+V also pastes text from this computer.<span id="mouse-paste-help" hidden> To paste it with the mouse, select Send copied text first.</span></span><span id="transfer-help" hidden> Upload files, or drop them on the desktop, to place them in the HyperWatch Transfer drive. Files you save to its Download folder, and anything printed to HyperWatch PDF, go to the Downloads folder of the computer running this browser, not of the remote desktop.</span></p><button id="input-help-close" type="button" class="help-close" aria-label="Hide these tips" title="Hide these tips">&times;</button></div>
+  <div id="desktop-area">
+    <main id="desktop-viewport" aria-label="Remote desktop" aria-describedby="input-help"></main>
+    <div id="desktop-notice" role="alert" hidden><p id="desktop-notice-text"></p><button id="desktop-notice-close" type="button">Close</button></div>
+    <p id="desktop-waiting" role="status" hidden></p>
+    <div id="desktop-paused" hidden><div><h2>Paused</h2><p>HyperWatch could not confirm this session for a moment, so it is on hold. The picture may be out of date, and what you type or click now is not sent. The session continues by itself. If it stays unconfirmed for 30 seconds, it ends.</p></div></div>
+    <section id="desktop-ended" role="alert" aria-labelledby="desktop-ended-title" hidden><div><h2 id="desktop-ended-title">Disconnected</h2><p id="desktop-ended-reason"></p><button id="desktop-reconnect" type="button">Reconnect</button><p id="desktop-ended-detail"></p></div></section>
+  </div>
+  <section id="guest-credentials" aria-labelledby="guest-title" hidden>
+    <form id="guest-form" autocomplete="off">
+      <h2 id="guest-title">Guest sign in</h2>
+      <p>Enter credentials for this remote desktop. They are sent through the encrypted desktop session.</p>
+      <div id="guest-fields"></div>
+      <div class="form-actions"><button id="guest-cancel" type="button">Disconnect</button><button type="submit">Sign in</button></div>
+    </form>
+  </section>
+  <noscript>JavaScript is required for the remote desktop.</noscript>
+</body>
+</html>

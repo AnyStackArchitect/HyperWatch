@@ -53,11 +53,11 @@ The account must be able to read all of this:
 **Which groups give these rights** depends on your Windows version and policies. What we know from tests:
 
 - **Membership in the local Administrators group of each host works.** All release tests with standalone hosts used such an account.
-- **A smaller set was enough for a small test cluster.** The cluster tests used a gMSA that was not a local administrator, on a Windows Server 2025 cluster with one node and no VMs. All data was complete. A cluster with VMs, more nodes or the Cluster-Aware Updating role can need more. The account had these rights:
-  - member of **Hyper-V Administrators**, **Performance Monitor Users** and **Remote Management Users** on the node
+- **A smaller set was enough for test clusters.** A gMSA that was not a local administrator was used on a cluster with three nodes and 25 VMs, and on a Windows Server 2025 cluster with one node and no VMs. A larger cluster or the Cluster-Aware Updating role can need more. In both tests, all data was complete and the account had these rights:
+  - member of **Hyper-V Administrators**, **Performance Monitor Users** and **Remote Management Users** on each node
   - read access to the cluster: `Grant-ClusterAccess -User 'CONTOSO\gmsa-hyperwatch$' -ReadOnly`
   - **Enable Account** and **Remote Enable** on the WMI namespace `root/cimv2`, given to the group Hyper-V Administrators
-  - on this node, the namespace `root/MSCluster` allowed remote access for all authenticated users. Check that on yours.
+  - on each node, the namespace `root/MSCluster` allowed remote access for all authenticated users. Check that on yours.
 - **A smaller set was not enough on a standalone host.** In a test of an earlier build on Windows 11, an account in **Hyper-V Administrators** and **Remote Management Users**, with read access to the WMI namespaces `root/cimv2` and `root/StandardCimv2`, could not read the ID of the host, the performance counters and the processor load. HyperWatch then refuses to add the host.
 
 If you want less than local Administrators, start with a test host, add rights one by one, and use the permission test after each step. Do not add the account to Domain Admins.

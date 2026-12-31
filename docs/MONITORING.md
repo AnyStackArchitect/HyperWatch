@@ -73,7 +73,7 @@ A cluster page shows:
 
 A VM that moves between two polls and back is not seen, so the number of moves is a lower limit.
 
-A cluster with one node and no VMs was tested in a real environment. Clusters with more nodes or with VMs were not. See [supported scope](PUBLIC-DISTRIBUTION.md#what-was-not-tested).
+Clusters were tested with up to three nodes and 25 VMs. Larger clusters were not tested. See [supported scope](PUBLIC-DISTRIBUTION.md#what-was-not-tested).
 
 ## Standalone hosts
 

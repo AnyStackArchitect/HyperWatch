@@ -62,10 +62,10 @@ There is one download for all of these. You can change your choice later.
 ## Limits you should know
 
 - **Not signed.** Windows shows an unknown publisher. The SHA-256 proves that the file is unchanged, not who published it.
-- **Clusters were tested with one node and no VMs.** Clusters with more nodes and with VMs should work, but no real one was used for this release. See [what was tested](docs/PUBLIC-DISTRIBUTION.md#what-was-tested).
+- **Clusters were tested with up to three nodes and 25 VMs.** Larger clusters should work, but were not tested. See [what was tested](docs/PUBLIC-DISTRIBUTION.md#what-was-tested).
 - **History:** 30 days, and at most 2 GiB for each environment. Then samples are thinned out, older ones first.
 - **Copy and paste in browser RDP** is for text only. If a program in the VM is very slow, a paste can insert the wrong text. The [rules](docs/CLIPBOARD-RULES.md#what-the-window-cannot-know) list the known cases.
-- **Setup was tested at 150% display scaling.** At 100% and 125%, parts of a page in the wizard can be cut off.
+- **Setup was tested at 100%, 125% and 150% display scaling.** At all three, every control can be reached, but some pages need scrolling. At 150%, one checkbox on **Web Access** loses its last word, "manually".
 - **No update in place** and no high availability. HyperWatch is one server with one database. Back it up.
 
 The [roadmap](https://github.com/AnyStackArchitect/HyperWatch/blob/main/ROADMAP.md) shows what is planned for the next version.

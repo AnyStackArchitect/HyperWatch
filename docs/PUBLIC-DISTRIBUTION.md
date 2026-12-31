@@ -22,10 +22,12 @@ HyperWatch is one Windows package for every installation. You choose in Setup wh
 HyperWatch 1.3.9 was tested on Windows Server 2025. The release page says which build each test used. The tests covered:
 
 - Setup on a clean system, Repair, Uninstall with and without deleting the data, and each of these after an interruption
+- all pages of Setup at 100%, 125% and 150% display scaling, with every control reached by the Tab key
 - the update from 1.3.7 with backup, uninstall, installation and restore
 - a restart of the services and of the server
 - monitoring of a standalone Hyper-V host over HTTPS with a stored credential
-- monitoring of a failover cluster with **one** node and no VMs in a test domain, with a gMSA
+- monitoring of a failover cluster with **three** nodes and 25 VMs, with a gMSA
+- monitoring of a failover cluster with one node and no VMs in a test domain, with a gMSA
 - browser RDP through the local managed gateway to a VM with Windows Server 2025, in Microsoft Edge: sign-in, text in both directions, menus inside the VM, disconnect and reconnect
 
 The pages of HyperWatch were tested in Edge and Chrome. The [release page](https://github.com/AnyStackArchitect/HyperWatch/releases/tag/v1.3.9) has the results of the automatic tests with the numbers of passed, failed and skipped tests.
@@ -34,14 +36,14 @@ The pages of HyperWatch were tested in Edge and Chrome. The [release page](https
 
 These can work, but nobody has proven it for this release:
 
-- **Clusters with more than one node, and VMs in a cluster.** HyperWatch has the functions for them, and automatic tests with made-up data cover them. No real cluster with several nodes or with VMs was used.
+- **Clusters with more than three nodes or more than 25 VMs.** HyperWatch has the functions for them, but its limits were not stress-tested.
 - **Hosts with another version than Windows Server 2025.** HyperWatch does not refuse them. One of the made-up hosts in the [screenshots](SCREENSHOTS.md) has Windows Server 2022. That is only sample data.
 - **An external Guacamole gateway.** Setup calls this choice "unqualified".
 - **VMs with another system than Windows Server 2025** in browser RDP, including Linux with xrdp
 - **Firefox and Safari** with a real remote desktop
 - **Updates** from versions before 1.3.7, and updates of an installation with a cluster or an external gateway
 - **A management server in another environment than ours.** Test your own domain, trusts, certificates and group policies.
-- **Setup at other display scalings than 150%.** At 100% and 125%, parts of a page in the wizard can be cut off.
+- **Setup at display scalings above 150%**
 
 ## What can fail
 

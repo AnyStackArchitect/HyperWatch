@@ -133,7 +133,7 @@ Setup asks for a monitoring profile:
 
 You can go from Standalone or Cluster to **Both** later with **Modify**. You cannot remove a profile, because environments that you added could no longer be read.
 
-HyperWatch 1.3.9 was tested with a cluster of one node and no VMs. Clusters with more nodes use the same collection for each node, but neither they nor clustered VMs were tested in a real environment. See [supported scope](PUBLIC-DISTRIBUTION.md).
+HyperWatch 1.3.9 was tested with clusters of up to three nodes and 25 VMs. Larger clusters use the same collection for each node, but were not tested. See [supported scope](PUBLIC-DISTRIBUTION.md).
 
 ## Choose the gateway path
 
@@ -481,4 +481,4 @@ The release was [tested on Windows Server 2025](RELEASE-VERIFICATION.md#what-was
 - A backup is validated, copied to another place, and restored once on a test server.
 - With browser RDP: an approved user can connect and disconnect, a user without permission cannot, and copy and paste works as described in [copy and paste](ADMINISTRATION.md#copy-and-paste).
 
-Setup was tested at 150% display scaling. At 100% and 125%, parts of a page in the wizard can be cut off.
+Setup was tested at 100%, 125% and 150% display scaling. At all three, every control can be reached, but some pages need scrolling. At 150%, one checkbox on **Web Access** loses its last word, "manually".

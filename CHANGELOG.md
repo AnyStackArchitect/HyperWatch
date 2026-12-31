@@ -40,7 +40,7 @@ The first public release of HyperWatch. Earlier versions were not published here
 - Setup does not update an installed version in place.
 - RDP does not say when a program has finished a paste, or when a copy was started. In rare cases, a very slow program inserts a later text, or a slow copy replaces a newer text, without a message. See [what the window cannot know](docs/CLIPBOARD-RULES.md#what-the-window-cannot-know).
 - Only text is copied between your computer and the remote desktop, not pictures or files.
-- Some things were [not tested](docs/PUBLIC-DISTRIBUTION.md#what-was-not-tested), among them clusters with more than one node.
+- Some things were [not tested](docs/PUBLIC-DISTRIBUTION.md#what-was-not-tested), among them clusters with more than three nodes or more than 25 VMs.
 
 ### If you come from 1.3.7
 
